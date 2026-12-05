@@ -30,16 +30,21 @@ DAYS = 7
 DELAY_SHARE = 0.4         # a 2-hour delay is a toss-up at about 40% of the closing amount (guess)
 
 # ---------------------------------------------------------------- helpers --
-def get_json(url, tries=3):
+def get_json(url, tries=4):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/geo+json, application/json"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.load(r)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+        except urllib.error.HTTPError as e:
+            if i == tries - 1 or e.code not in (429, 500, 502, 503, 504):
+                raise
+            # rate limited or busy: back off 30 s, 60 s, 120 s
+            time.sleep(30 * 2 ** i if e.code == 429 else 5 * (i + 1))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
             if i == tries - 1:
                 raise
-            time.sleep(3 * (i + 1))
+            time.sleep(5 * (i + 1))
 
 def hour_key(dt):
     return dt.astimezone(TZ).strftime("%Y-%m-%dT%H")
@@ -48,18 +53,20 @@ def hour_key(dt):
 def fetch_open_meteo(locs):
     """Return {fips: {model: {hourkey: (snow_in, ice_in, temp_f)}}}"""
     out = {}
-    for i in range(0, len(locs), 40):
-        batch = locs[i:i + 40]
+    for i in range(0, len(locs), 20):
+        batch = locs[i:i + 20]
         url = ("https://api.open-meteo.com/v1/forecast?"
                "latitude=" + ",".join(str(l["lat"]) for l in batch) +
                "&longitude=" + ",".join(str(l["lon"]) for l in batch) +
-               "&hourly=snowfall,rain,showers,freezing_rain,temperature_2m"
+               "&hourly=snowfall,rain,freezing_rain,temperature_2m"
                "&models=" + ",".join(MODELS) +
                "&forecast_days=9&past_days=3&timezone=America%2FNew_York"
                "&temperature_unit=fahrenheit&precipitation_unit=inch")
         try:
             data = get_json(url)
-        except Exception:
+        except urllib.error.HTTPError as e:
+            if e.code != 400:
+                raise
             # freezing_rain is not offered for every model; retry without it
             data = get_json(url.replace(",freezing_rain", ""))
         if isinstance(data, dict):
@@ -73,7 +80,6 @@ def fetch_open_meteo(locs):
                     continue
                 temp = h.get(f"temperature_2m_{m}") or [None] * len(snow)
                 rain = h.get(f"rain_{m}") or [0] * len(snow)
-                shw = h.get(f"showers_{m}") or [0] * len(snow)
                 fzr = h.get(f"freezing_rain_{m}")
                 series = {}
                 for j, t in enumerate(h["time"]):
@@ -82,11 +88,11 @@ def fetch_open_meteo(locs):
                     if fzr and fzr[j] is not None:
                         ice = fzr[j]
                     else:  # liquid falling at or below freezing = ice on roads
-                        ice = ((rain[j] or 0) + (shw[j] or 0)) if tf is not None and tf <= 32 else 0.0
+                        ice = (rain[j] or 0) if tf is not None and tf <= 32 else 0.0
                     series[t[:13]] = (s, ice, tf)
                 per[m] = series
             out[loc["fips"]] = per
-        time.sleep(1)
+        time.sleep(10)   # stay well under Open-Meteo's per-minute limit
     return out
 
 # ------------------------------------------------- Google WeatherNext 3 --
@@ -131,7 +137,7 @@ def fetch_weathernext(locs):
                     snow = 0.0
                 series[t[:13]] = (snow, 0.0, tf)
             out[loc["fips"]] = series
-        time.sleep(1)
+        time.sleep(10)
     return out
 
 # -------------------------------------------------------------------- NWS --
