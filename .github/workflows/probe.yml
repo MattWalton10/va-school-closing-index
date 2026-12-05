@@ -1,0 +1,15 @@
+name: probe calendars
+on:
+  push:
+    branches: [calendar-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/probe_calendars.py
+      - run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git add probe && git commit -m "probe results" && git push
