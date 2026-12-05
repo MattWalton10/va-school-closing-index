@@ -1,0 +1,34 @@
+name: Update closing index
+on:
+  schedule:
+    # GitHub runs on UTC and often starts 5-20 minutes late, so these fire
+    # ten minutes early: 5:50 AM, 1:50 PM and 7:50 PM Eastern Standard Time
+    # (one hour later during daylight time, outside snow season).
+    - cron: "50 10 * * *"
+    - cron: "50 18 * * *"
+    - cron: "50 0 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build index
+        run: python3 scripts/update_index.py
+      - name: Save data
+        run: |
+          git config user.name "index-bot"
+          git config user.email "index-bot@users.noreply.github.com"
+          git add site/data.json data/nws_points.json
+          git commit -m "Update index $(TZ=America/New_York date '+%a %b %-d %-I:%M %p')" || echo "no change"
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virginia School Closing Index</title>
+<meta name="description" content="A 0 to 10 chance that winter weather closes schools, for every Virginia county and city, 7 days out. Updated 6 AM, 2 PM and 8 PM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a forecast desk's winter board: plain, quick to read, honest about odds.
+   IDEA: a weather-service outlook map, each locality painted by its closing chance.
+   PICTURE: the Virginia map itself, every county and city coloured for the chosen day.
+   COLOUR and TYPE: navy night ground, cold blue to teal to yellow to red scale; Red Hat Display and Text.
+   LAYOUT: title band, day tabs, big map with legend, then the alphabetical 7-day table and the method. */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111d45;--line:#24336b;--ink:#eef2ff;--mute:#a9b4dc;--accent:#f7e463}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.lede{color:var(--mute);margin:10px 0 0;max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink)}
+.sample{margin-top:14px;padding:10px 14px;border-radius:8px;background:#5a1d2a;color:#ffe3e8;font-weight:500;display:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+.tab{flex:none;scroll-snap-align:start;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Red Hat Text",sans-serif;cursor:pointer;text-align:left}
+.tab small{display:block;color:var(--mute);font-size:13px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-pressed=true] small{color:#3a4672}
+.tab:focus-visible,button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mapbox{position:relative;margin-top:6px}
+#map{width:100%;height:auto;display:block}
+#map path{stroke:#0b1433;stroke-width:.7;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
+#map path.hi{stroke:#fff;stroke-width:2.2}
+#map path:hover{filter:brightness(1.18)}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#0b1433;border-radius:10px;padding:10px 12px;box-shadow:0 8px 28px #0007;font-size:14px;width:250px;display:none;z-index:2}
+.tip h3{margin:0 0 2px;font:800 17px "Red Hat Display",sans-serif}
+.tip .r{color:#4a5680;font-size:13px}
+.tip .big{font:800 34px/1 "Red Hat Display",sans-serif;margin:6px 0 2px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px}
+.strip span{text-align:center;font-size:12px;border-radius:4px;padding:2px 0;font-weight:700}
+.strip i{display:block;font-style:normal;font-weight:400;font-size:11px;color:#4a5680}
+.legend{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.bar{display:grid;grid-template-columns:repeat(11,1fr);flex:1 1 320px;max-width:520px;border-radius:6px;overflow:hidden}
+.bar span{height:26px;display:grid;place-items:center;font-size:13px;font-weight:700}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+input[type=search]{flex:1 1 260px;min-height:44px;font:16px "Red Hat Text",sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Red Hat Text",sans-serif;cursor:pointer}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);font-weight:700;font-size:13px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+th:first-child{background:var(--panel)}
+td:first-child small{display:block;color:var(--mute);font-size:13px}
+tbody tr{cursor:pointer}
+tbody tr:hover td:first-child,tbody tr.sel td:first-child{color:var(--accent)}
+.chip{display:inline-block;min-width:34px;padding:3px 0;border-radius:6px;font-weight:700}
+.we{opacity:.45}
+th.we{opacity:.7}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px 40px}
+.method p,.method li{color:#d3daf5;max-width:70ch}
+.method h3{font:700 18px "Red Hat Display",sans-serif;margin:0 0 6px}
+.method ul{padding-left:20px;margin:0}
+table.t50{font-size:14px;width:auto}
+table.t50 td,table.t50 th{text-align:left;position:static;background:none;white-space:normal}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+a{color:#9fd6ff}
+@media(max-width:600px){table{font-size:13px}td:first-child small{display:none}td:first-child{white-space:normal;min-width:110px}th,td{padding:7px 6px}.chip{min-width:28px}.tip{width:220px}}
+@media(prefers-reduced-motion:reduce){#map path{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Virginia School Closing Index</h1>
+    <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Seven days out, refreshed at 6 AM, 2 PM and 8 PM.</p>
+    <div class="meta" id="meta">Loading the latest forecast…</div>
+    <div class="sample" id="sample">Sample data: this preview shows a made-up storm to test the page. It is not a forecast.</div>
+  </div>
+</header>
+
+<main>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="group" aria-label="Choose a day"></div>
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="Map of Virginia localities coloured by closing index"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legend"><span>Closing index</span><div class="bar" id="bar"></div><span>Grey day = weekend</span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <h2>Every locality, A to Z</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Find a county or city" aria-label="Find a county or city">
+      <button class="btn" id="sort" type="button" aria-pressed="false">Sort by highest for selected day</button>
+    </div>
+    <div class="scroll"><table id="tbl"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How the index works</h2>
+    <div class="method">
+      <div>
+        <h3>What goes in</h3>
+        <ul>
+          <li>Hourly snowfall, freezing rain and temperature from four computer models (American GFS and HRRR, European ECMWF, German ICON, Canadian GEM) through Open-Meteo.</li>
+          <li>The National Weather Service's official snow and ice forecast for each locality, which counts double because forecasters adjust the models.</li>
+          <li>Each locality's forecast is taken at the middle of the county or city, so large counties with mountains and valleys can differ from it.</li>
+        </ul>
+        <h3 style="margin-top:16px">How a forecast becomes a number</h3>
+        <ul>
+          <li>Snow and ice from noon the day before through 8 AM counts in full. Snow during school hours counts half. Snow from earlier days carries over, more when it stays below freezing.</li>
+          <li>A tenth of an inch of freezing rain is treated like 2.5 inches of snow, because ice shuts down buses fast.</li>
+          <li>Each area has a closing threshold, the amount at which we estimate a 50/50 chance of closing. The chance climbs steeply above it and falls off below.</li>
+          <li>The further out the day, the more the forecast could be wrong, so day 6 and 7 values stay closer to the middle unless every model agrees.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Closing thresholds (our estimates)</h3>
+        <table class="t50" id="t50"></table>
+        <p>Independent cities get a slightly higher threshold (about 15%) because their compact road networks are cleared faster.</p>
+        <h3 style="margin-top:16px">What this is based on, and what it isn't</h3>
+        <p>No public record lists every Virginia school closure by day. A University of Richmond study of 93 Virginia school districts from 1963 to 2015 found roughly 0.87 closure days for every winter day with half an inch of snow or more, and more closures in cold winters. National mapping shows southeast Virginia closing for well under an inch while the north and mountains hold out for about three. These thresholds are estimates built from that, not a fitted statistical model, and they will improve as real closures are compared with the forecasts.</p>
+        <p>It does not know about winter break, teacher workdays, virtual days, two-hour delays or road crews' progress. This is not an official announcement. Always check your school division.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    Weather data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) and the <a href="https://www.weather.gov/">National Weather Service</a>. Boundaries: US Census Bureau via us-atlas. Research: Craft et al., <a href="https://facultystaff.richmond.edu/~ecraft/Winter%20Weather%20and%20School%20Cancellation%20in%20Virginia%208.3.17schools.pdf">Winter Weather and School Cancellation in Virginia</a>. Not affiliated with any school division or government agency.
+  </div>
+</footer>
+
+<script>
+{
+const COLORS=["#22305f","#2f47b8","#3b6fd8","#3f9ad2","#4fc1c6","#9fd49a","#f7e463","#f7b84a","#f08a3c","#e8622f","#d9302a"];
+const DARKTEXT=new Set([4,5,6,7,8]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chipStyle=i=>`background:${COLORS[i]};color:${DARKTEXT.has(i)?"#0b1433":"#fff"}`;
+let geo,data,day=0,sortHigh=false,sel=null;
+
+$("bar").innerHTML=COLORS.map((c,i)=>`<span style="${chipStyle(i)}">${i}</span>`).join("");
+
+function words(i){return i>=9?"Closure very likely":i>=7?"Closure likely":i>=5?"Toss-up":i>=3?"Some chance":i>=1?"Small chance":"Schools open as usual"}
+
+function cell(f,d){const v=data.index[f]?.[d];return v||null}
+
+function renderTabs(){
+  $("tabs").innerHTML=data.days.map((d,k)=>`<button class="tab" type="button" aria-pressed="${k===day}" data-k="${k}">${esc(d.label)}<small>${d.weekend?"Weekend":"Day "+(k+1)}</small></button>`).join("");
+}
+function renderMap(){
+  const svg=$("map");
+  svg.setAttribute("viewBox",`0 0 ${geo.w} ${geo.h}`);
+  const we=data.days[day].weekend;
+  svg.innerHTML=geo.localities.map(l=>{const v=cell(l.fips,day);const c=v?COLORS[v.i]:"#3a4466";
+    return `<path d="${l.path}" data-f="${l.fips}" fill="${we?"#4b5372":c}" class="${l.fips===sel?"hi":""}"><title>${esc(l.name)}</title></path>`}).join("");
+  // draw small cities on top so they stay hoverable
+  [...svg.querySelectorAll("path")].filter(p=>geo.byF[p.dataset.f].city).forEach(p=>svg.appendChild(p));
+  const h=svg.querySelector("path.hi");if(h)svg.appendChild(h);
+}
+function renderTable(){
+  const q=$("q").value.trim().toLowerCase();
+  let rows=geo.localities.filter(l=>!q||l.name.toLowerCase().includes(q)||l.region.toLowerCase().includes(q));
+  if(sortHigh)rows=[...rows].sort((a,b)=>((cell(b.fips,day)?.p??-1)-(cell(a.fips,day)?.p??-1))||a.name.localeCompare(b.name));
+  $("th").innerHTML=`<tr><th>Locality</th>${data.days.map((d,k)=>`<th class="${d.weekend?"we":""}" ${k===day?'style="color:var(--accent)"':""}>${esc(d.dow)}<br>${esc(d.label.slice(4))}</th>`).join("")}</tr>`;
+  $("tb").innerHTML=rows.length?rows.map(l=>`<tr data-f="${l.fips}" tabindex="0" class="${l.fips===sel?"sel":""}"><td>${esc(l.name)}<small>${esc(l.region)}</small></td>${data.days.map((d,k)=>{const v=cell(l.fips,k);
+    return `<td class="${d.weekend?"we":""}">${v?`<span class="chip" style="${chipStyle(v.i)}" title="${esc(words(v.i))}${v.snow?`, about ${v.snow} in. new snow`:""}${v.ice?`, ${v.ice} in. ice`:""}">${v.i}</span>`:"–"}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="8" class="empty">No county or city matches “${esc(q)}”.</td></tr>`;
+}
+function tipHTML(l){
+  const v=cell(l.fips,day),d=data.days[day];
+  return `<h3>${esc(l.name)}</h3><div class="r">${esc(l.region)}</div>
+  ${v?`<div class="big">${v.i}<span style="font-size:16px;font-weight:500"> / 10</span></div><div>${d.weekend?"Weekend: no school. ":""}${esc(words(v.i))} on ${esc(d.label)}</div>
+  <div class="r">New snow about ${v.snow} in.${v.ice?`, ice ${v.ice} in.`:""} · ${v.agree} of ${v.n} sources near threshold</div>`:`<div class="r">No forecast for this day.</div>`}
+  ${l.note?`<div class="r" style="margin-top:4px">${esc(l.note)}</div>`:""}
+  <div class="strip">${data.days.map((dd,k)=>{const x=cell(l.fips,k);return `<span style="${x?chipStyle(x.i):""}${dd.weekend?";opacity:.5":""}">${x?x.i:"–"}<i>${esc(dd.dow)}</i></span>`}).join("")}</div>`;
+}
+function showTip(l,x,y){
+  const t=$("tip"),box=$("mapbox").getBoundingClientRect();
+  t.innerHTML=tipHTML(l);t.style.display="block";
+  const w=t.offsetWidth,h=t.offsetHeight;
+  let left=x-box.left+14,top=y-box.top+14;
+  if(left+w>box.width)left=Math.max(0,x-box.left-w-14);
+  if(top+h>box.height)top=Math.max(0,y-box.top-h-14);
+  t.style.left=left+"px";t.style.top=top+"px";
+}
+function select(f,scroll){sel=f;renderMap();renderTable();
+  if(scroll){const r=document.querySelector(`#tb tr[data-f="${f}"]`);r?.scrollIntoView({block:"center",behavior:"smooth"})}}
+function renderMeta(){
+  const g=new Date(data.generated);
+  const when=g.toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"});
+  $("meta").innerHTML=`<span>Updated <b>${esc(when)} ET</b> (${esc(data.run)} run)</span><span>Sources: ${data.sources.map(esc).join("; ")}</span>`;
+  $("sample").style.display=data.sample?"block":"none";
+  const regions={};geo.localities.forEach(l=>{if(!l.city)regions[l.region]=l.t50});
+  $("t50").innerHTML="<tr><th>Area</th><th>50/50 at</th></tr>"+Object.entries(regions).sort((a,b)=>a[1]-b[1]).map(([r,t])=>`<tr><td>${esc(r)}</td><td>${t}" of snow</td></tr>`).join("");
+}
+function renderAll(){renderTabs();renderMap();renderTable()}
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;day=+b.dataset.k;renderAll()});
+$("q").addEventListener("input",renderTable);
+$("sort").addEventListener("click",e=>{sortHigh=!sortHigh;e.currentTarget.setAttribute("aria-pressed",sortHigh);e.currentTarget.textContent=sortHigh?"Sort A to Z":"Sort by highest for selected day";renderTable()});
+$("map").addEventListener("mousemove",e=>{const p=e.target.closest("path");if(!p){$("tip").style.display="none";return}showTip(geo.byF[p.dataset.f],e.clientX,e.clientY)});
+$("map").addEventListener("mouseleave",()=>{$("tip").style.display="none"});
+$("map").addEventListener("click",e=>{const p=e.target.closest("path");if(!p)return;const l=geo.byF[p.dataset.f];select(l.fips,false);showTip(l,e.clientX,e.clientY)});
+$("tb").addEventListener("click",e=>{const r=e.target.closest("tr[data-f]");if(r){select(r.dataset.f,false);$("mapbox").scrollIntoView({behavior:"smooth",block:"center"})}});
+$("tb").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest("tr[data-f]");if(r)select(r.dataset.f,false)}});
+
+Promise.all([fetch("localities.json").then(r=>r.json()),fetch("data.json",{cache:"no-store"}).then(r=>r.json())]).then(([g,d])=>{
+  geo=g;geo.byF={};g.localities.forEach(l=>geo.byF[l.fips]=l);data=d;
+  const firstSchool=d.days.findIndex(x=>!x.weekend);day=firstSchool<0?0:firstSchool;
+  renderMeta();renderAll();
+}).catch(err=>{$("meta").textContent="The forecast could not be loaded. Please try again in a few minutes."});
+}
+</script>
+</body>
+</html>

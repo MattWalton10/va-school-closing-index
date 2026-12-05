@@ -1,0 +1,303 @@
+"""Fetch the latest forecasts and write site/data.json, the closing index for
+every Virginia locality, 7 days out.
+
+    python3 scripts/update_index.py            # live forecasts (needs internet)
+    python3 scripts/update_index.py --sample   # made-up storm, for testing only
+
+Sources (all free, no key):
+  * Open-Meteo forecast API: GFS/HRRR, ECMWF IFS, DWD ICON and Canadian GEM
+    models, hourly snowfall, rain and temperature.  CC-BY 4.0, non-commercial.
+  * National Weather Service gridpoint forecast (api.weather.gov): the official
+    forecaster snowfall and ice accumulation grids.
+If a source fails, the index is built from the others; if all fail, the last
+good data.json is left in place.
+"""
+import json, math, os, sys, time, urllib.request, urllib.error
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TZ = ZoneInfo("America/New_York")
+UA = "va-school-closing-index (github.com project; non-commercial)"
+MODELS = ["gfs_seamless", "ecmwf_ifs025", "icon_seamless", "gem_seamless"]
+NWS_WEIGHT = 2.0          # the human-edited NWS forecast counts as two models
+ICE_TO_SNOW = 25.0        # 0.1" of freezing rain treated like 2.5" of snow (guess)
+STEEPNESS = 2.5           # how sharply the chance rises around the threshold
+DAYS = 7
+
+# ---------------------------------------------------------------- helpers --
+def get_json(url, tries=3):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/geo+json, application/json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+            if i == tries - 1:
+                raise
+            time.sleep(3 * (i + 1))
+
+def hour_key(dt):
+    return dt.astimezone(TZ).strftime("%Y-%m-%dT%H")
+
+# ------------------------------------------------------------- open-meteo --
+def fetch_open_meteo(locs):
+    """Return {fips: {model: {hourkey: (snow_in, ice_in, temp_f)}}}"""
+    out = {}
+    for i in range(0, len(locs), 40):
+        batch = locs[i:i + 40]
+        url = ("https://api.open-meteo.com/v1/forecast?"
+               "latitude=" + ",".join(str(l["lat"]) for l in batch) +
+               "&longitude=" + ",".join(str(l["lon"]) for l in batch) +
+               "&hourly=snowfall,rain,showers,freezing_rain,temperature_2m"
+               "&models=" + ",".join(MODELS) +
+               "&forecast_days=9&past_days=3&timezone=America%2FNew_York"
+               "&temperature_unit=fahrenheit&precipitation_unit=inch")
+        try:
+            data = get_json(url)
+        except Exception:
+            # freezing_rain is not offered for every model; retry without it
+            data = get_json(url.replace(",freezing_rain", ""))
+        if isinstance(data, dict):
+            data = [data]
+        for loc, d in zip(batch, data):
+            h = d["hourly"]
+            per = {}
+            for m in MODELS:
+                snow = h.get(f"snowfall_{m}")
+                if not snow or all(v is None for v in snow):
+                    continue
+                temp = h.get(f"temperature_2m_{m}") or [None] * len(snow)
+                rain = h.get(f"rain_{m}") or [0] * len(snow)
+                shw = h.get(f"showers_{m}") or [0] * len(snow)
+                fzr = h.get(f"freezing_rain_{m}")
+                series = {}
+                for j, t in enumerate(h["time"]):
+                    s = snow[j] or 0.0
+                    tf = temp[j]
+                    if fzr and fzr[j] is not None:
+                        ice = fzr[j]
+                    else:  # liquid falling at or below freezing = ice on roads
+                        ice = ((rain[j] or 0) + (shw[j] or 0)) if tf is not None and tf <= 32 else 0.0
+                    series[t[:13]] = (s, ice, tf)
+                per[m] = series
+            out[loc["fips"]] = per
+        time.sleep(1)
+    return out
+
+# -------------------------------------------------------------------- NWS --
+def iso_dur_hours(d):
+    # e.g. PT6H, P1D, P1DT6H
+    days = hours = 0
+    d = d[1:]
+    if "T" in d:
+        a, b = d.split("T")
+    else:
+        a, b = d, ""
+    if a.endswith("D"):
+        days = int(a[:-1])
+    if b.endswith("H"):
+        hours = int(b[:-1])
+    return days * 24 + hours
+
+def spread(values, conv):
+    """NWS grid values cover intervals; spread each evenly over its hours."""
+    res = {}
+    for v in values:
+        if v["value"] is None:
+            continue
+        start, dur = v["validTime"].split("/")
+        t0 = datetime.fromisoformat(start)
+        n = max(1, iso_dur_hours(dur))
+        per = conv(v["value"]) / n
+        for k in range(n):
+            res[hour_key(t0 + timedelta(hours=k))] = res.get(hour_key(t0 + timedelta(hours=k)), 0) + per
+    return res
+
+def fetch_nws(locs):
+    cache_path = os.path.join(ROOT, "data", "nws_points.json")
+    cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
+    out = {}
+    for loc in locs:
+        try:
+            if loc["fips"] not in cache:
+                p = get_json(f"https://api.weather.gov/points/{loc['lat']},{loc['lon']}")
+                cache[loc["fips"]] = p["properties"]["forecastGridData"]
+            g = get_json(cache[loc["fips"]])["properties"]
+            mm = lambda x: x / 25.4
+            snow = spread(g.get("snowfallAmount", {}).get("values", []), mm)
+            ice = spread(g.get("iceAccumulation", {}).get("values", []), mm)
+            temp = {}
+            for v in g.get("temperature", {}).get("values", []):
+                if v["value"] is None:
+                    continue
+                start, dur = v["validTime"].split("/")
+                t0 = datetime.fromisoformat(start)
+                for k in range(max(1, iso_dur_hours(dur))):
+                    temp[hour_key(t0 + timedelta(hours=k))] = v["value"] * 9 / 5 + 32
+            keys = set(snow) | set(temp)
+            if keys:
+                out[loc["fips"]] = {k: (snow.get(k, 0.0), ice.get(k, 0.0), temp.get(k)) for k in keys}
+        except Exception as e:
+            print("NWS failed for", loc["name"], e, file=sys.stderr)
+        time.sleep(0.3)
+    os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+    json.dump(cache, open(cache_path, "w"), indent=0)
+    return out
+
+# ------------------------------------------------------------------ model --
+GH = [(-2.0202, 0.0200), (-0.9586, 0.3936), (0.0, 0.9453), (0.9586, 0.3936), (2.0202, 0.0200)]
+GH_NORM = sum(w for _, w in GH)
+
+def p_close(effective, t50, lead_days):
+    """Chance of closing given an 'effective snow' forecast, allowing for the
+    forecast being off by a factor that grows with lead time."""
+    if effective < 0.1:
+        return 0.0
+    sigma = 0.45 + 0.12 * lead_days
+    tot = 0.0
+    for z, w in GH:
+        e = effective * math.exp(sigma * math.sqrt(2) * z)
+        tot += w * (e ** STEEPNESS / (e ** STEEPNESS + t50 ** STEEPNESS))
+    return tot / GH_NORM
+
+def window(series, start, hours):
+    snow = ice = 0.0
+    temps = []
+    have = 0
+    for k in range(hours):
+        v = series.get(hour_key(start + timedelta(hours=k)))
+        if v is None:
+            continue
+        have += 1
+        snow += v[0] or 0; ice += v[1] or 0
+        if v[2] is not None:
+            temps.append(v[2])
+    return snow, ice, (max(temps) if temps else None), have / hours
+
+def effective_for_day(series, day):
+    """Snow and ice that matter for a school morning on `day` (local date).
+    Overnight (noon the day before to 8 AM) counts in full; snow during the
+    school day counts half (early dismissals and some closures); snow from the
+    previous days carries over, more so when it stays below freezing."""
+    d0 = datetime(day.year, day.month, day.day, tzinfo=TZ)
+    s1, i1, tmax1, cov = window(series, d0 - timedelta(hours=12), 20)
+    if cov < 0.6:
+        return None
+    s2, i2, _, _ = window(series, d0 + timedelta(hours=8), 6)
+    new_snow, new_ice = s1 + s2, i1 + i2
+    snow, ice = s1 + 0.5 * s2, i1 + 0.5 * i2
+    carry = 1.0
+    for back in range(1, 4):
+        sb, ib, _, _ = window(series, d0 - timedelta(hours=12 + 24 * back), 24)
+        _, _, tmax, _ = window(series, d0 - timedelta(hours=12 + 24 * (back - 1)), 24)
+        cold = tmax is not None and tmax <= 34
+        carry *= 0.55 if cold else 0.15
+        snow += carry * sb; ice += carry * ib
+    return new_snow, new_ice, snow + ICE_TO_SNOW * ice
+
+def score(loc, sources, days, now):
+    t50 = loc["t50"]
+    out = []
+    for n, day in enumerate(days):
+        lead = max(0.0, (datetime(day.year, day.month, day.day, 7, tzinfo=TZ) - now).total_seconds() / 86400)
+        wsum = psum = snow_sum = ice_sum = 0.0
+        agree = used = 0
+        for name, series in sources.items():
+            r = effective_for_day(series, day)
+            if r is None:
+                continue
+            snow, ice, eff = r
+            w = NWS_WEIGHT if name == "nws" else 1.0
+            psum += w * p_close(eff, t50, lead)
+            wsum += w; snow_sum += w * snow; ice_sum += w * ice
+            used += 1
+            agree += eff >= 0.5 * t50
+        if not wsum:
+            out.append(None); continue
+        p = psum / wsum
+        out.append({"i": round(10 * p), "p": round(p, 3), "snow": round(snow_sum / wsum, 1),
+                    "ice": round(ice_sum / wsum, 2), "n": used, "agree": agree})
+    return out
+
+# ----------------------------------------------------------------- sample --
+def sample_sources(locs, now):
+    """A made-up storm for testing the page: NOT a forecast."""
+    import random
+    rnd = random.Random(7)
+    start = now.replace(minute=0, second=0, microsecond=0)
+    storm = start.replace(hour=0) + timedelta(days=3, hours=-4)   # night before day 3
+    out = {}
+    for loc in locs:
+        # heavier to the north and west, a little ice in the central Piedmont
+        base = max(0.0, 1.2 + (loc["lat"] - 37.0) * 2.2 + (-77.0 - loc["lon"]) * 0.5)
+        per = {}
+        for m in MODELS + ["nws"]:
+            f = base * rnd.uniform(0.6, 1.4)
+            series = {}
+            for k in range(-72, 24 * 9):
+                t = start + timedelta(hours=k)
+                in_storm = 0 <= (t - storm).total_seconds() / 3600 < 12
+                s = f / 12 if in_storm else 0.0
+                ice = 0.01 if in_storm and 37.2 < loc["lat"] < 38.0 and loc["lon"] > -79 else 0.0
+                tf = 28 if t >= storm and (t - storm).days < 2 else 38
+                series[hour_key(t)] = (s, ice, tf)
+            per[m] = series
+        out[loc["fips"]] = per
+    return out
+
+# ------------------------------------------------------------------- main --
+def main():
+    sample = "--sample" in sys.argv
+    geo = json.load(open(os.path.join(ROOT, "site", "localities.json")))
+    locs = geo["localities"]
+    now = datetime.now(TZ)
+    # After 10 AM today's decision is already made, so start with tomorrow.
+    first = now.date() + timedelta(days=1 if now.hour >= 10 else 0)
+    days = [first + timedelta(days=k) for k in range(DAYS)]
+
+    used = []
+    if sample:
+        merged = sample_sources(locs, now)
+        used = ["Sample storm (made up)"]
+    else:
+        merged = {l["fips"]: {} for l in locs}
+        try:
+            om = fetch_open_meteo(locs)
+            for f, per in om.items():
+                merged[f].update(per)
+            used.append("Open-Meteo: GFS/HRRR, ECMWF, ICON, GEM")
+        except Exception as e:
+            print("Open-Meteo failed:", e, file=sys.stderr)
+        try:
+            nws = fetch_nws(locs)
+            for f, series in nws.items():
+                merged[f]["nws"] = series
+            if nws:
+                used.append(f"National Weather Service forecast ({len(nws)} of {len(locs)} localities)")
+        except Exception as e:
+            print("NWS failed:", e, file=sys.stderr)
+        if not used:
+            print("No forecast data; keeping previous data.json", file=sys.stderr)
+            sys.exit(1)
+
+    result = {}
+    for loc in locs:
+        result[loc["fips"]] = score(loc, merged.get(loc["fips"], {}), days, now)
+
+    hour = now.hour
+    label = "6 AM" if hour < 11 else ("2 PM" if hour < 18 else "8 PM")
+    data = {
+        "generated": now.isoformat(timespec="minutes"),
+        "run": label,
+        "sample": sample,
+        "sources": used,
+        "days": [{"date": d.isoformat(), "dow": d.strftime("%a"), "label": d.strftime("%a %b %-d"),
+                  "weekend": d.weekday() >= 5} for d in days],
+        "index": result,
+    }
+    json.dump(data, open(os.path.join(ROOT, "site", "data.json"), "w"), separators=(",", ":"))
+    print("wrote data.json:", label, now.isoformat(timespec="minutes"), "|", "; ".join(used))
+
+if __name__ == "__main__":
+    main()
