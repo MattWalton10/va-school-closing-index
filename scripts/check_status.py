@@ -12,7 +12,8 @@ Two inputs:
     python3 scripts/check_status.py            # live
     python3 scripts/check_status.py --verbose  # also print each site's title
 """
-import csv, html, json, os, re, sys, time, urllib.request, urllib.error
+import csv, html, json, os, re, sys, time, urllib.request, urllib.error, urllib.robotparser
+from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -21,7 +22,34 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo("America/New_York")
 UA = "Mozilla/5.0 (compatible; va-school-closing-index/1.0; +https://mattwalton10.github.io/va-school-closing-index/)"
 
+_robots = {}
+
+class Blocked(Exception):
+    pass
+
+def allowed(url):
+    """Respect each site's robots.txt (a site that hides it with 401/403 counts as 'no')."""
+    parts = urlsplit(url)
+    base = f"{parts.scheme}://{parts.netloc}"
+    if base not in _robots:
+        rp = urllib.robotparser.RobotFileParser(base + "/robots.txt")
+        try:
+            req = urllib.request.Request(base + "/robots.txt", headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                rp.parse(r.read(500_000).decode("utf-8", "replace").splitlines())
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                rp.disallow_all = True
+            else:
+                rp.allow_all = True
+        except Exception:
+            rp.allow_all = True
+        _robots[base] = rp
+    return _robots[base].can_fetch("va-school-closing-index", url)
+
 def fetch_one(url):
+    if not allowed(url):
+        raise Blocked("robots.txt asks automated readers not to read this page")
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=25) as r:
         raw = r.read(3_000_000)
@@ -38,6 +66,8 @@ def fetch(urls):
             if e.code == 403:
                 raise
             err = e
+        except Blocked:
+            raise
         except Exception as e:
             err = e
     raise err
@@ -117,14 +147,48 @@ def scan(text, today, now):
             best[when] = (status, snip)
     return [(w, s, sn) for w, (s, sn) in best.items()]
 
+FEED_PATHS = ["/rss", "/feed", "/rss.xml", "/feed.xml", "/news/rss", "/rss.aspx", "/news.rss",
+              "/aboutUs/pressRoom/news/rss.aspx", "/apps/news/rss", "/fs/pages/rss"]
+
+def feed_text(doc):
+    """Text of the newest items of an RSS/Atom feed (only recent items matter)."""
+    items = re.findall(r"<(item|entry)\b.*?</\1>", doc, re.S | re.I)[:15] or [doc]
+    out = []
+    for it in items:
+        it = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", it, flags=re.S)
+        out.append(page_text(html.unescape(it))[1])
+    return " | ".join(out)
+
+def looks_like_feed(doc):
+    return bool(re.search(r"<(rss|feed|rdf:RDF)\b", doc[:3000], re.I))
+
 def check_site(args):
     url, today, now = args
     try:
         final, doc = fetch(url)
         title, text = page_text(doc)
+        if looks_like_feed(doc):
+            text = feed_text(doc)
         return url, {"ok": True, "final": final, "title": title[:90], "hits": scan(text, today, now)}
     except Exception as e:
         return url, {"ok": False, "error": str(e)[:120]}
+
+def probe_feeds(url):
+    """Find a readable news/alert feed on a division site whose home page is blocked."""
+    first = url if isinstance(url, str) else url[0]
+    p = urlsplit(first)
+    found = []
+    for path in FEED_PATHS:
+        u = f"{p.scheme}://{p.netloc}{path}"
+        try:
+            final, doc = fetch_one(u)
+            if looks_like_feed(doc):
+                found.append(final)
+                break
+        except Exception:
+            pass
+        time.sleep(1)
+    return found
 
 def load_overrides(today):
     path = os.path.join(ROOT, "data", "status_overrides.csv")
@@ -135,20 +199,109 @@ def load_overrides(today):
                 rows.append(r)
     return rows
 
+# ------------------------------------------------------------- alerts --
+ALERT_AT = 5          # Matt's rule: only alert when the closing index is above 4
+
+def unread_alerts(divisions, results, key, feeds, feed_results, today):
+    """Divisions we could not read at all, where the index is 5+ for today or tomorrow."""
+    path = os.path.join(ROOT, "site", "data.json")
+    if not os.path.exists(path):
+        return []
+    data = json.load(open(path))
+    want = {today.isoformat(), (today + timedelta(days=1)).isoformat()}
+    out = []
+    for fips, (name, url) in divisions.items():
+        if results[key(url)]["ok"] or any(feed_results.get(f, {}).get("ok") for f in feeds.get(fips, [])):
+            continue
+        for d, v in zip(data["days"], data["index"].get(fips, [])):
+            if d["date"] in want and v and not d["weekend"] and not v.get("off") and v["i"] >= ALERT_AT:
+                out.append({"fips": fips, "division": name, "date": d["date"], "label": d["label"],
+                            "index": v["i"], "url": url if isinstance(url, str) else url[0]})
+    return out
+
+def gh(method, path, body=None):
+    req = urllib.request.Request("https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + path,
+                                 data=json.dumps(body).encode() if body is not None else None, method=method,
+                                 headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+                                          "Accept": "application/vnd.github+json", "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+def notify(alerts, today, names, test=False):
+    """One GitHub issue per school day; GitHub emails the repository owner.
+    New divisions on an existing day are added as a comment (which also emails)."""
+    if not os.environ.get("GITHUB_TOKEN") or not os.environ.get("GITHUB_REPOSITORY"):
+        print("alerts (no GitHub token, not sent):", alerts)
+        return
+    owner = os.environ["GITHUB_REPOSITORY"].split("/")[0]
+    open_issues = gh("GET", "/issues?state=open&per_page=100")
+    mine = {i["title"]: i for i in open_issues if i["title"].startswith(("Check closings:", "TEST Check closings:"))}
+    # close issues for days that have passed
+    for t, i in mine.items():
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", t)
+        if m and m.group(1) < today.isoformat():
+            gh("PATCH", f"/issues/{i['number']}", {"state": "closed"})
+    by_day = {}
+    for a in alerts:
+        by_day.setdefault((a["date"], a["label"]), []).append(a)
+    edit = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/edit/main/data/status_overrides.csv"
+    for (date_, label), lst in sorted(by_day.items()):
+        title = ("TEST " if test else "") + f"Check closings: {label} ({date_})"
+        lines = [f"- [ ] **{a['division']}** ({names.get(a['fips'], a['fips'])}, code {a['fips']}): closing index "
+                 f"**{a['index']}**. Check {a['url']}" for a in lst]
+        if title not in mine:
+            body = (f"@{owner} these school divisions block automated readers and the closing index is "
+                    f"{ALERT_AT} or higher for {label}. Please check them and add any closing or delay to the "
+                    f"[corrections file]({edit}) as `fips,date,status,detail,source_url` "
+                    f"(for example `{lst[0]['fips']},{date_},closed,Closed for snow,{lst[0]['url']}`).\n\n"
+                    + "\n".join(lines) + ("\n\n_This is a test of the alert. Nothing needs doing._" if test else ""))
+            gh("POST", "/issues", {"title": title, "body": body})
+            print("opened issue:", title)
+        else:
+            issue = mine[title]
+            new = [l for a, l in zip(lst, lines) if f"code {a['fips']})" not in (issue.get("body") or "")]
+            if new:
+                gh("PATCH", f"/issues/{issue['number']}", {"body": (issue.get("body") or "") + "\n" + "\n".join(new)})
+                gh("POST", f"/issues/{issue['number']}/comments", {"body": f"@{owner} more divisions to check:\n" + "\n".join(new)})
+                print("updated issue:", title)
+
 def main():
     verbose = "--verbose" in sys.argv
     now = datetime.now(TZ)
     today = now.date()
     divisions = json.load(open(os.path.join(ROOT, "data", "divisions.json")))
+    fpath = os.path.join(ROOT, "data", "feeds.json")
+    feeds = json.load(open(fpath)) if os.path.exists(fpath) else {}
     key = lambda u: u if isinstance(u, str) else tuple(u)
     urls = sorted({key(u) for _, u in divisions.values()}, key=str)
     with ThreadPoolExecutor(max_workers=8) as ex:
         results = dict(ex.map(check_site, [(u, today, now) for u in urls]))
+        feed_urls = sorted({f for lst in feeds.values() for f in lst})
+        feed_results = dict(ex.map(check_site, [(u, today, now) for u in feed_urls]))
+
+    if "--probe-feeds" in sys.argv:
+        found = {}
+        for fips, (name, url) in divisions.items():
+            if not results[key(url)]["ok"]:
+                f = probe_feeds(url)
+                print("PROBE", fips, name, "->", f or "no readable feed")
+                if f:
+                    found[fips] = f
+        json.dump(found, open(fpath, "w"), indent=1)
+        feeds = found
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            feed_results = dict(ex.map(check_site, [(u, today, now) for u in sorted({f for l in feeds.values() for f in l})]))
 
     reports = {}
     for fips, (name, url) in divisions.items():
-        r = results[key(url)]
-        for when, status, snip in r.get("hits", []):
+        hits = [(h, results[key(url)]) for h in results[key(url)].get("hits", [])]
+        for f in feeds.get(fips, []):
+            hits += [(h, feed_results[f]) for h in feed_results.get(f, {}).get("hits", [])]
+        seen = set()
+        for (when, status, snip), r in hits:
+            if when in seen:
+                continue
+            seen.add(when)
             reports.setdefault(fips, []).append({"date": when.isoformat(), "status": status, "division": name,
                                                  "detail": snip[:220], "source": r.get("final", ""), "how": "auto"})
     for row in load_overrides(today):
@@ -170,6 +323,21 @@ def main():
     for f, lst in sorted(reports.items()):
         for x in lst:
             print("REPORT", f, x["date"], x["status"], x["how"], "|", x["detail"][:140])
+    geo = json.load(open(os.path.join(ROOT, "site", "localities.json")))
+    names = {l["fips"]: l["name"] for l in geo["localities"]}
+    alerts = unread_alerts(divisions, results, key, feeds, feed_results, today)
+    test = "--test-alert" in sys.argv
+    if test and not alerts:
+        blocked = [f for f, (n, u) in divisions.items() if not results[key(u)]["ok"]]
+        if blocked:
+            n, u = divisions[blocked[0]]
+            alerts = [{"fips": blocked[0], "division": n, "date": today.isoformat(), "label": today.strftime("%a %b %-d"),
+                       "index": 7, "url": u if isinstance(u, str) else u[0]}]
+    print(f"{len(alerts)} alert(s) for unreadable divisions at index {ALERT_AT}+")
+    try:
+        notify(alerts, today, names, test)
+    except Exception as e:
+        print("could not send alert:", e, file=sys.stderr)
     out = {"checked": now.isoformat(timespec="minutes"), "today": today.isoformat(),
            "sites": len(urls), "sites_failed": len(failed), "reports": reports}
     json.dump(out, open(os.path.join(ROOT, "site", "status.json"), "w"), separators=(",", ":"))
