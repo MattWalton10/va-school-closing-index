@@ -24,6 +24,9 @@ h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
 .lede{color:var(--mute);margin:10px 0 0;max-width:68ch}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
 .meta b{color:var(--ink)}
+.summary{margin-top:16px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid var(--accent);max-width:80ch;line-height:1.5}
+.summary b{color:var(--ink)}
+.summary .sh{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:2px}
 .sample{margin-top:14px;padding:10px 14px;border-radius:8px;background:#5a1d2a;color:#ffe3e8;font-weight:500;display:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
 .modes{display:flex;gap:0;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%;overflow:hidden}
@@ -99,6 +102,7 @@ a{color:#9fd6ff}
   <div class="wrap">
     <div class="top"><h1>Virginia School Closing Index</h1><a class="contact" href="https://forms.gle/FwCDeGUBxfYRnxZP6" target="_blank" rel="noopener">Contact me</a></div>
     <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Switch to the delay view for the chance of a late start instead. Seven days out, refreshed at 6 AM, 2 PM and 8 PM.</p>
+    <div class="summary" id="summary" hidden></div>
     <div class="meta" id="meta">Loading the latest forecast…</div>
     <div class="sample" id="sample">Sample data: this preview shows a made-up storm to test the page. It is not a forecast.</div>
   </div>
@@ -161,7 +165,7 @@ a{color:#9fd6ff}
         <h3 style="margin-top:16px">What this is based on, and what it isn't</h3>
         <p>No public record lists every Virginia school closure by day. A University of Richmond study of 93 Virginia school districts from 1963 to 2015 found roughly 0.87 closure days for every winter day with half an inch of snow or more, and more closures in cold winters. National mapping shows southeast Virginia closing for well under an inch while the north and mountains hold out for about three. These thresholds are estimates built from that, not a fitted statistical model, and they will improve as real closures are compared with the forecasts.</p>
         <p>Reported closings and delays come from an hourly automatic read of each school division's own website, plus corrections entered by hand. For divisions whose sites can't be read, regional news feeds are also checked when the closing index is 5 or higher. Sites that post alerts in ways a simple reader can't see may be missed or caught late.</p>
-        <p>School breaks are marked only where we have checked the division's calendar (<span id="calnames"></span>); elsewhere only weekends are greyed out. It does not know about virtual days or road crews' progress. This is not an official announcement. Always check your school division.</p>
+        <p>School breaks, holidays and teacher workdays are greyed out for <span id="calnames"></span>, taken from each division's published 2026&ndash;27 calendar (collected through Agenda Hero and CalendarStates, which copy the official calendars). Elsewhere only weekends are greyed out. Divisions sometimes change their calendars, especially to make up snow days. It does not know about virtual days or road crews' progress. This is not an official announcement. Always check your school division.</p>
       </div>
     </div>
   </div>
@@ -269,9 +273,31 @@ function renderMeta(){
   $("meta").innerHTML=`<span>Updated <b>${esc(when)} ET</b> (${esc(data.run)} run)</span><span>Sources: ${data.sources.map(esc).join("; ")}</span>`;
   $("sample").style.display=data.sample?"block":"none";
   const cn=(data.calendars||[]).map(f=>geo.byF[f]?.name).filter(Boolean);
-  $("calnames").textContent=cn.length?cn.join(", "):"none yet";
+  const miss=geo.localities.filter(l=>!(data.calendars||[]).includes(l.fips)).map(l=>l.name);
+  $("calnames").textContent=`${cn.length} of ${geo.localities.length} counties and cities`+(miss.length&&miss.length<70?` (not yet: ${miss.join(", ")})`:"");
   const regions={};geo.localities.forEach(l=>{if(!l.city)regions[l.region]=l.t50});
   $("t50").innerHTML="<tr><th>Area</th><th>50/50 at</th></tr>"+Object.entries(regions).sort((a,b)=>a[1]-b[1]).map(([r,t])=>`<tr><td>${esc(r)}</td><td>${t}" of snow</td></tr>`).join("");
+}
+function renderSummary(){
+  const L=geo.localities,nm=f=>geo.byF[f].name,list=a=>a.length<=3?a.join(", ").replace(/, ([^,]*)$/," and $1"):a.slice(0,3).join(", ")+` and ${a.length-3} more`;
+  const out=[];
+  const today=data.days.find(x=>x.date===status.today)||null;
+  const rep=Object.entries(status.reports||{}).map(([f,rs])=>[f,rs.find(r=>r.date===status.today)]).filter(x=>x[1]&&geo.byF[x[0]]);
+  if(status.checked&&rep.length){const c=rep.filter(x=>x[1].status==="closed").map(x=>nm(x[0])),d=rep.filter(x=>x[1].status!=="closed").map(x=>nm(x[0]));
+    out.push(`<b>Reported today:</b> ${c.length?`${c.length} closed (${esc(list(c))})`:""}${c.length&&d.length?"; ":""}${d.length?`${d.length} delayed or changed (${esc(list(d))})`:""}.`)}
+  const k=data.days.findIndex(x=>!x.weekend);
+  if(k>=0){const dd=data.days[k],v=L.map(l=>[l,cell(l.fips,k)]).filter(x=>x[1]&&!x[1].off);
+    const hi=v.filter(x=>x[1].i>=5).sort((a,b)=>b[1].p-a[1].p),dl=v.filter(x=>x[1].d>=4&&x[1].i<5);
+    const top=v.reduce((m,x)=>!m||x[1].p>m[1].p?x:m,null);
+    let t=`<b>${esc(dd.label)}:</b> `;
+    if(hi.length)t+=`closings possible in ${hi.length} ${hi.length===1?"locality":"localities"} (${esc(list(hi.map(x=>`${x[0].name} ${x[1].i}`)))}).`;
+    else if(top&&top[1].i>=1)t+=`schools expected open; the highest closing index is ${top[1].i} in ${esc(top[0].name)}.`;
+    else t+=`no winter weather closings expected anywhere in Virginia.`;
+    if(dl.length)t+=` Delays possible in ${dl.length} more.`;
+    out.push(t)}
+  let best=null;data.days.forEach((dd,j)=>{if(j<=k||dd.weekend)return;L.forEach(l=>{const x=cell(l.fips,j);if(x&&!x.off&&(!best||x.p>best.p))best={p:x.p,i:x.i,l,dd}})});
+  if(best)out.push(best.i>=3?`<b>Rest of the week:</b> watch ${esc(best.dd.label)}, when ${esc(best.l.name)} reaches ${best.i} of 10.`:`<b>Rest of the week:</b> the highest closing index is ${best.i} of 10${best.i?` (${esc(best.l.name)}, ${esc(best.dd.label)})`:""}.`);
+  const box=$("summary");box.hidden=!out.length;box.innerHTML=`<span class="sh">Today's summary</span>`+out.join(" ");
 }
 function renderAll(){renderTabs();renderMap();renderTable()}
 
@@ -291,7 +317,7 @@ Promise.all([fetch("localities.json").then(r=>r.json()),fetch("data.json",{cache
   fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([g,d,st])=>{
   geo=g;geo.byF={};g.localities.forEach(l=>geo.byF[l.fips]=l);data=d;if(st&&st.reports)status=st;
   const firstSchool=d.days.findIndex(x=>!x.weekend);day=firstSchool<0?0:firstSchool;
-  renderMeta();renderAll();
+  renderMeta();renderSummary();renderAll();
 }).catch(err=>{$("meta").textContent="The forecast could not be loaded. Please try again in a few minutes."});
 }
 </script>
