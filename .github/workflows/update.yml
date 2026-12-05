@@ -1,10 +1,10 @@
 name: Update closing index
 on:
   schedule:
-    # 5:50 AM, 1:50 PM and 7:50 PM Eastern (follows daylight saving time).
-    # GitHub often starts scheduled jobs a few minutes late and a run takes
-    # about 5 minutes, so starting at :50 has fresh numbers up by 6, 2 and 8.
-    - cron: "50 5,13,19 * * *"
+    # Aimed at 5:17 AM, 1:17 PM and 7:17 PM Eastern (follows daylight saving).
+    # GitHub often starts scheduled jobs 15-50 minutes late (the 6 AM run on
+    # Dec 5 started at 6:38), so aiming early has fresh numbers up by 6, 2 and 8.
+    - cron: "17 5,13,19 * * *"
       timezone: "America/New_York"
   workflow_dispatch: {}
 permissions:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://mattwalton10.github.io/va-school-closing-index/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,3 +39,15 @@ jobs:
         with: { path: site }
       - uses: actions/deploy-pages@v4
         id: deployment
+        continue-on-error: true
+      # GitHub Pages sometimes answers "Deployment failed, try again later": wait and retry
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 90
+      - if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        id: retry1
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure' && steps.retry1.outcome == 'failure'
+        run: sleep 180
+      - if: steps.deployment.outcome == 'failure' && steps.retry1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
