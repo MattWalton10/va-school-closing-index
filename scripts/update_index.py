@@ -19,7 +19,10 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo("America/New_York")
 UA = "va-school-closing-index (github.com project; non-commercial)"
-MODELS = ["gfs_seamless", "ecmwf_ifs025", "icon_seamless", "gem_seamless"]
+MODELS = ["gfs_seamless", "ecmwf_ifs025", "ecmwf_aifs025_single", "icon_seamless", "gem_seamless"]
+MODEL_NAMES = {"gfs_seamless": "GFS/HRRR", "ecmwf_ifs025": "ECMWF", "ecmwf_aifs025_single": "ECMWF AIFS (AI)",
+               "icon_seamless": "ICON", "gem_seamless": "GEM", "weathernext3": "Google WeatherNext 3 (AI)",
+               "nws": "National Weather Service"}
 NWS_WEIGHT = 2.0          # the human-edited NWS forecast counts as two models
 ICE_TO_SNOW = 25.0        # 0.1" of freezing rain treated like 2.5" of snow (guess)
 STEEPNESS = 2.5           # how sharply the chance rises around the threshold
@@ -83,6 +86,51 @@ def fetch_open_meteo(locs):
                     series[t[:13]] = (s, ice, tf)
                 per[m] = series
             out[loc["fips"]] = per
+        time.sleep(1)
+    return out
+
+# ------------------------------------------------- Google WeatherNext 3 --
+def _pick(hourly, var):
+    """Find the ensemble-mean series for `var` among the returned keys."""
+    keys = [k for k in hourly if k.startswith(var) and not any(x in k for x in ("_p1", "_p2", "_p5", "_p7", "_p9", "spread", "member"))]
+    keys.sort(key=lambda k: (k != var and "mean" not in k, len(k)))
+    return hourly[keys[0]] if keys else None
+
+def fetch_weathernext(locs):
+    """WeatherNext 3 ensemble mean: total precipitation and temperature only,
+    so snow is estimated from precipitation that falls at or near freezing."""
+    out = {}
+    for i in range(0, len(locs), 40):
+        batch = locs[i:i + 40]
+        url = ("https://ensemble-api.open-meteo.com/v1/ensemble?"
+               "latitude=" + ",".join(str(l["lat"]) for l in batch) +
+               "&longitude=" + ",".join(str(l["lon"]) for l in batch) +
+               "&hourly=temperature_2m,precipitation&models=google_weathernext3_ensemble_mean"
+               "&forecast_days=9&past_days=3&timezone=America%2FNew_York"
+               "&temperature_unit=fahrenheit&precipitation_unit=inch")
+        data = get_json(url)
+        if isinstance(data, dict):
+            data = [data]
+        if i == 0:
+            print("WeatherNext keys:", sorted(data[0].get("hourly", {}).keys()))
+        for loc, d in zip(batch, data):
+            h = d.get("hourly", {})
+            temp, pr = _pick(h, "temperature_2m"), _pick(h, "precipitation")
+            if not temp or not pr or all(v is None for v in pr):
+                continue
+            series = {}
+            for j, t in enumerate(h["time"]):
+                tf, p = temp[j], pr[j] or 0.0
+                if tf is None:
+                    continue
+                if tf <= 33:
+                    snow = p * 10          # 10 inches of snow per inch of water
+                elif tf <= 35:
+                    snow = p * 3           # wet, partly melting snow
+                else:
+                    snow = 0.0
+                series[t[:13]] = (snow, 0.0, tf)
+            out[loc["fips"]] = series
         time.sleep(1)
     return out
 
@@ -277,17 +325,25 @@ def main():
             om = fetch_open_meteo(locs)
             for f, per in om.items():
                 merged[f].update(per)
-            used.append("Open-Meteo: GFS/HRRR, ECMWF, ICON, GEM")
         except Exception as e:
             print("Open-Meteo failed:", e, file=sys.stderr)
+        try:
+            wn = fetch_weathernext(locs)
+            for f, series in wn.items():
+                merged[f]["weathernext3"] = series
+        except Exception as e:
+            print("WeatherNext 3 failed:", e, file=sys.stderr)
         try:
             nws = fetch_nws(locs)
             for f, series in nws.items():
                 merged[f]["nws"] = series
-            if nws:
-                used.append(f"National Weather Service forecast ({len(nws)} of {len(locs)} localities)")
         except Exception as e:
             print("NWS failed:", e, file=sys.stderr)
+        for key, name in MODEL_NAMES.items():
+            n = sum(1 for f in merged if key in merged[f])
+            print(f"{name}: {n} of {len(locs)} localities")
+            if n:
+                used.append(name if n == len(locs) else f"{name} ({n} of {len(locs)})")
         if not used:
             print("No forecast data; keeping previous data.json", file=sys.stderr)
             sys.exit(1)
