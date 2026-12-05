@@ -12,4 +12,4 @@ jobs:
       - run: python scripts/probe_calendars.py
       - run: |
           git config user.name Claude; git config user.email noreply@anthropic.com
-          git add probe && git commit -m "probe results" && git push
+          git add probe && git commit -m "probe results" && git pull --rebase && git push
