@@ -1,0 +1,20 @@
+{
+ "_note": "News RSS feeds read only when a division whose own site can't be read has a closing index of 5+. Outlets' own published feeds; robots.txt is respected.",
+ "feeds": [
+  "https://wtop.com/local/virginia/feed/",
+  "https://www.arlnow.com/feed/",
+  "https://alextimes.com/feed/",
+  "https://feeds.feedburner.com/FcnpLatestNews",
+  "https://www.fauquier.com/search/?f=rss&t=article&c=news&l=50&s=start_time&sd=desc",
+  "https://www.wavy.com/feed/",
+  "https://www.pilotonline.com/feed/",
+  "https://www.dailypress.com/feed/",
+  "https://wydaily.com/feed/",
+  "https://richmond.com/search/?f=rss&t=article&c=news/state-regional&l=50&s=start_time&sd=desc",
+  "https://cardinalnews.org/feed/",
+  "https://www.wfxrtv.com/feed/",
+  "https://www.wsls.com/arc/outboundfeeds/rss/category/news/?outputType=xml&size=10",
+  "https://martinsvillebulletin.com/search/?f=rss&t=article&c=news&l=50&s=start_time&sd=desc",
+  "https://virginiamercury.com/feed/"
+ ]
+}

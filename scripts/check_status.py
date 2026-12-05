@@ -199,6 +199,70 @@ def load_overrides(today):
                 rows.append(r)
     return rows
 
+# ---------------------------------------------------------- news feeds --
+from email.utils import parsedate_to_datetime
+
+def feed_items(doc):
+    """(title+summary text, link, published datetime or None) for each item."""
+    out = []
+    for m in re.finditer(r"<(item|entry)\b.*?</\1>", doc, re.S | re.I):
+        it = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(0), flags=re.S)
+        title = re.search(r"<title[^>]*>(.*?)</title>", it, re.S | re.I)
+        desc = re.search(r"<(description|summary|content:encoded|content)[^>]*>(.*?)</\1>", it, re.S | re.I)
+        link = re.search(r"<link[^>]*>(.*?)</link>", it, re.S | re.I) or re.search(r'<link[^>]*href="([^"]+)"', it, re.I)
+        date = re.search(r"<(pubDate|published|updated|dc:date)[^>]*>(.*?)</\1>", it, re.S | re.I)
+        when = None
+        if date:
+            try:
+                when = parsedate_to_datetime(date.group(2).strip())
+            except Exception:
+                try:
+                    when = datetime.fromisoformat(date.group(2).strip().replace("Z", "+00:00"))
+                except Exception:
+                    when = None
+        text = page_text(html.unescape((title.group(1) if title else "") + ". " + (desc.group(2) if desc else "")))[1]
+        out.append((text, html.unescape(link.group(1).strip()) if link else "", when))
+    return out
+
+def base_names(locality, division):
+    """Words a news story would use for this division, e.g. 'Virginia Beach'."""
+    names = {re.sub(r" (County|City)$", "", locality).strip()}
+    names.add(re.sub(r" (County |City )?(Public )?Schools?( Division)?$", "", division).strip())
+    return {n for n in names if len(n) >= 4}
+
+def news_reports(alerts, names, divisions, today, now):
+    """Look through regional news feeds for the divisions in `alerts`."""
+    path = os.path.join(ROOT, "data", "news_feeds.json")
+    if not alerts or not os.path.exists(path):
+        return {}
+    feeds = json.load(open(path))["feeds"]
+    items = []
+    for u in feeds:
+        try:
+            _, doc = fetch_one(u)
+            items += [x for x in feed_items(doc) if x[2] is None or now - x[2] < timedelta(hours=36)]
+        except Exception as e:
+            print("news feed unreadable:", u, str(e)[:80])
+        time.sleep(1)
+    print(f"read {len(items)} recent news items from {len(feeds)} feeds")
+    found = {}
+    for a in alerts:
+        want = date_from_iso(a["date"])
+        words = base_names(names.get(a["fips"], ""), a["division"])
+        for text, link, _ in items:
+            low = text.lower()
+            for w in words:
+                for m in re.finditer(r"\b" + re.escape(w.lower()) + r"\b", low):
+                    near = text[max(0, m.start() - 160):m.end() + 160]
+                    hits = [h for h in scan(near, today, now) if h[0] == want]
+                    if hits:
+                        found.setdefault(a["fips"], (want, hits[0][1], hits[0][2], link))
+                        break
+    return found
+
+def date_from_iso(s):
+    return datetime.fromisoformat(s).date()
+
 # ------------------------------------------------------------- alerts --
 ALERT_AT = 5          # Matt's rule: only alert when the closing index is above 4
 
@@ -280,6 +344,12 @@ def main():
         feed_results = dict(ex.map(check_site, [(u, today, now) for u in feed_urls]))
 
     if "--probe-feeds" in sys.argv:
+        for u in json.load(open(os.path.join(ROOT, "data", "news_feeds.json")))["feeds"]:
+            try:
+                _, doc = fetch_one(u)
+                print("NEWS OK  ", len(feed_items(doc)), "items", u)
+            except Exception as e:
+                print("NEWS FAIL", u, str(e)[:80])
         found = {}
         for fips, (name, url) in divisions.items():
             if not results[key(url)]["ok"]:
@@ -333,6 +403,14 @@ def main():
             n, u = divisions[blocked[0]]
             alerts = [{"fips": blocked[0], "division": n, "date": today.isoformat(), "label": today.strftime("%a %b %-d"),
                        "index": 7, "url": u if isinstance(u, str) else u[0]}]
+    news = news_reports(alerts, names, divisions, today, now)
+    for fips, (when, st, snip, link) in news.items():
+        if any(x["date"] == when.isoformat() for x in reports.get(fips, [])):
+            continue   # a hand entry or the division's own site already says
+        reports.setdefault(fips, []).append({"date": when.isoformat(), "status": st, "division": divisions[fips][0],
+                                             "detail": snip[:220], "source": link, "how": "news"})
+        print("REPORT", fips, when, st, "news |", snip[:140])
+    alerts = [a for a in alerts if not any(x["date"] == a["date"] for x in reports.get(a["fips"], []))]
     print(f"{len(alerts)} alert(s) for unreadable divisions at index {ALERT_AT}+")
     try:
         notify(alerts, today, names, test)
