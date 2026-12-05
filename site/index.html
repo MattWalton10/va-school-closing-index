@@ -26,6 +26,9 @@ h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
 .meta b{color:var(--ink)}
 .sample{margin-top:14px;padding:10px 14px;border-radius:8px;background:#5a1d2a;color:#ffe3e8;font-weight:500;display:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+.modes{display:flex;gap:0;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%;overflow:hidden}
+.mode{min-height:44px;padding:8px 18px;border:0;background:var(--panel);color:var(--ink);font:700 15px "Red Hat Text",sans-serif;cursor:pointer}
+.mode[aria-pressed=true]{background:var(--accent);color:var(--bg)}
 .tab{flex:none;scroll-snap-align:start;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Red Hat Text",sans-serif;cursor:pointer;text-align:left}
 .tab small{display:block;color:var(--mute);font-size:13px}
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -78,7 +81,7 @@ a{color:#9fd6ff}
 <header class="band">
   <div class="wrap">
     <h1>Virginia School Closing Index</h1>
-    <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Seven days out, refreshed at 6 AM, 2 PM and 8 PM.</p>
+    <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Switch to the delay view for the chance of a late start instead. Seven days out, refreshed at 6 AM, 2 PM and 8 PM.</p>
     <div class="meta" id="meta">Loading the latest forecast…</div>
     <div class="sample" id="sample">Sample data: this preview shows a made-up storm to test the page. It is not a forecast.</div>
   </div>
@@ -87,12 +90,13 @@ a{color:#9fd6ff}
 <main>
 <section class="band" style="padding-top:0">
   <div class="wrap">
+    <div class="modes" role="group" aria-label="What to show"><button class="mode" type="button" data-m="close" aria-pressed="true">Closing</button><button class="mode" type="button" data-m="delay" aria-pressed="false">Delayed opening</button></div>
     <div class="tabs" id="tabs" role="group" aria-label="Choose a day"></div>
     <div class="mapbox" id="mapbox">
       <svg id="map" role="img" aria-label="Map of Virginia localities coloured by closing index"></svg>
       <div class="tip" id="tip"></div>
     </div>
-    <div class="legend"><span>Closing index</span><div class="bar" id="bar"></div><span>Grey day = weekend</span></div>
+    <div class="legend"><div class="bar" id="bar"></div><span id="legname">Closing chance</span><span>Grey = weekend or school break</span></div>
   </div>
 </section>
 
@@ -123,6 +127,7 @@ a{color:#9fd6ff}
           <li>Snow and ice from noon the day before through 8 AM counts in full. Snow during school hours counts half. Snow from earlier days carries over, more when it stays below freezing.</li>
           <li>A tenth of an inch of freezing rain is treated like 2.5 inches of snow, because ice shuts down buses fast.</li>
           <li>Each area has a closing threshold, the amount at which we estimate a 50/50 chance of closing. The chance climbs steeply above it and falls off below.</li>
+          <li>The delayed-opening chance uses the same forecast with a bar about 40% as high as the closing bar. It shows the chance of a late start without a full closure, so closing plus delay is the chance of any disruption.</li>
           <li>The further out the day, the more the forecast could be wrong, so day 6 and 7 values stay closer to the middle unless every model agrees.</li>
         </ul>
       </div>
@@ -132,7 +137,7 @@ a{color:#9fd6ff}
         <p>Independent cities get a slightly higher threshold (about 15%) because their compact road networks are cleared faster.</p>
         <h3 style="margin-top:16px">What this is based on, and what it isn't</h3>
         <p>No public record lists every Virginia school closure by day. A University of Richmond study of 93 Virginia school districts from 1963 to 2015 found roughly 0.87 closure days for every winter day with half an inch of snow or more, and more closures in cold winters. National mapping shows southeast Virginia closing for well under an inch while the north and mountains hold out for about three. These thresholds are estimates built from that, not a fitted statistical model, and they will improve as real closures are compared with the forecasts.</p>
-        <p>It does not know about winter break, teacher workdays, virtual days, two-hour delays or road crews' progress. This is not an official announcement. Always check your school division.</p>
+        <p>School breaks are marked only where we have checked the division's calendar (<span id="calnames"></span>); elsewhere only weekends are greyed out. It does not know about virtual days or road crews' progress. This is not an official announcement. Always check your school division.</p>
       </div>
     </div>
   </div>
@@ -152,11 +157,13 @@ const DARKTEXT=new Set([4,5,6,7,8]);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chipStyle=i=>`background:${COLORS[i]};color:${DARKTEXT.has(i)?"#0b1433":"#fff"}`;
-let geo,data,day=0,sortHigh=false,sel=null;
+let geo,data,day=0,sortHigh=false,sel=null,mode="close";
+const val=v=>mode==="delay"?v.d:v.i;
+const prob=v=>mode==="delay"?v.dp:v.p;
 
 $("bar").innerHTML=COLORS.map((c,i)=>`<span style="${chipStyle(i)}">${i}</span>`).join("");
 
-function words(i){return i>=9?"Closure very likely":i>=7?"Closure likely":i>=5?"Toss-up":i>=3?"Some chance":i>=1?"Small chance":"Schools open as usual"}
+function words(i){if(mode==="delay")return i>=7?"Delay likely":i>=4?"Delay possible":i>=1?"Small chance of a delay":"No delay expected";return i>=9?"Closure very likely":i>=7?"Closure likely":i>=5?"Toss-up":i>=3?"Some chance":i>=1?"Small chance":"Schools open as usual"}
 
 function cell(f,d){const v=data.index[f]?.[d];return v||null}
 
@@ -167,8 +174,8 @@ function renderMap(){
   const svg=$("map");
   svg.setAttribute("viewBox",`0 0 ${geo.w} ${geo.h}`);
   const we=data.days[day].weekend;
-  svg.innerHTML=geo.localities.map(l=>{const v=cell(l.fips,day);const c=v?COLORS[v.i]:"#3a4466";
-    return `<path d="${l.path}" data-f="${l.fips}" fill="${we?"#4b5372":c}" class="${l.fips===sel?"hi":""}"><title>${esc(l.name)}</title></path>`}).join("");
+  svg.innerHTML=geo.localities.map(l=>{const v=cell(l.fips,day);const c=v?COLORS[val(v)]:"#3a4466";
+    return `<path d="${l.path}" data-f="${l.fips}" fill="${we||v?.off?"#4b5372":c}" class="${l.fips===sel?"hi":""}"><title>${esc(l.name)}</title></path>`}).join("");
   // draw small cities on top so they stay hoverable
   [...svg.querySelectorAll("path")].filter(p=>geo.byF[p.dataset.f].city).forEach(p=>svg.appendChild(p));
   const h=svg.querySelector("path.hi");if(h)svg.appendChild(h);
@@ -176,18 +183,19 @@ function renderMap(){
 function renderTable(){
   const q=$("q").value.trim().toLowerCase();
   let rows=geo.localities.filter(l=>!q||l.name.toLowerCase().includes(q)||l.region.toLowerCase().includes(q));
-  if(sortHigh)rows=[...rows].sort((a,b)=>((cell(b.fips,day)?.p??-1)-(cell(a.fips,day)?.p??-1))||a.name.localeCompare(b.name));
+  if(sortHigh)rows=[...rows].sort((a,b)=>((cell(b.fips,day)?prob(cell(b.fips,day)):-1)-(cell(a.fips,day)?prob(cell(a.fips,day)):-1))||a.name.localeCompare(b.name));
   $("th").innerHTML=`<tr><th>Locality</th>${data.days.map((d,k)=>`<th class="${d.weekend?"we":""}" ${k===day?'style="color:var(--accent)"':""}>${esc(d.dow)}<br>${esc(d.label.slice(4))}</th>`).join("")}</tr>`;
   $("tb").innerHTML=rows.length?rows.map(l=>`<tr data-f="${l.fips}" tabindex="0" class="${l.fips===sel?"sel":""}"><td>${esc(l.name)}<small>${esc(l.region)}</small></td>${data.days.map((d,k)=>{const v=cell(l.fips,k);
-    return `<td class="${d.weekend?"we":""}">${v?`<span class="chip" style="${chipStyle(v.i)}" title="${esc(words(v.i))}${v.snow?`, about ${v.snow} in. new snow`:""}${v.ice?`, ${v.ice} in. ice`:""}">${v.i}</span>`:"–"}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="8" class="empty">No county or city matches “${esc(q)}”.</td></tr>`;
+    return `<td class="${d.weekend||v?.off?"we":""}">${v?`<span class="chip" style="${chipStyle(val(v))}" title="${v.off?"School break. ":""}${esc(words(val(v)))}${v.snow?`, about ${v.snow} in. new snow`:""}${v.ice?`, ${v.ice} in. ice`:""}">${val(v)}</span>`:"–"}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="8" class="empty">No county or city matches “${esc(q)}”.</td></tr>`;
 }
 function tipHTML(l){
   const v=cell(l.fips,day),d=data.days[day];
   return `<h3>${esc(l.name)}</h3><div class="r">${esc(l.region)}</div>
-  ${v?`<div class="big">${v.i}<span style="font-size:16px;font-weight:500"> / 10</span></div><div>${d.weekend?"Weekend: no school. ":""}${esc(words(v.i))} on ${esc(d.label)}</div>
+  ${v?`<div class="big">${val(v)}<span style="font-size:16px;font-weight:500"> / 10 ${mode==="delay"?"delay":"closing"}</span></div><div>${d.weekend?"Weekend: no school. ":v.off?"School break: no school. ":""}${esc(words(val(v)))} on ${esc(d.label)}</div>
+  <div class="r">${mode==="delay"?`Closing chance ${v.i} / 10`:`Delayed opening chance ${v.d} / 10`}</div>
   <div class="r">New snow about ${v.snow} in.${v.ice?`, ice ${v.ice} in.`:""} · ${v.agree} of ${v.n} sources near threshold</div>`:`<div class="r">No forecast for this day.</div>`}
   ${l.note?`<div class="r" style="margin-top:4px">${esc(l.note)}</div>`:""}
-  <div class="strip">${data.days.map((dd,k)=>{const x=cell(l.fips,k);return `<span style="${x?chipStyle(x.i):""}${dd.weekend?";opacity:.5":""}">${x?x.i:"–"}<i>${esc(dd.dow)}</i></span>`}).join("")}</div>`;
+  <div class="strip">${data.days.map((dd,k)=>{const x=cell(l.fips,k);return `<span style="${x?chipStyle(val(x)):""}${dd.weekend||x?.off?";opacity:.5":""}">${x?val(x):"–"}<i>${esc(dd.dow)}</i></span>`}).join("")}</div>`;
 }
 function showTip(l,x,y){
   const t=$("tip"),box=$("mapbox").getBoundingClientRect();
@@ -205,6 +213,8 @@ function renderMeta(){
   const when=g.toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"});
   $("meta").innerHTML=`<span>Updated <b>${esc(when)} ET</b> (${esc(data.run)} run)</span><span>Sources: ${data.sources.map(esc).join("; ")}</span>`;
   $("sample").style.display=data.sample?"block":"none";
+  const cn=(data.calendars||[]).map(f=>geo.byF[f]?.name).filter(Boolean);
+  $("calnames").textContent=cn.length?cn.join(", "):"none yet";
   const regions={};geo.localities.forEach(l=>{if(!l.city)regions[l.region]=l.t50});
   $("t50").innerHTML="<tr><th>Area</th><th>50/50 at</th></tr>"+Object.entries(regions).sort((a,b)=>a[1]-b[1]).map(([r,t])=>`<tr><td>${esc(r)}</td><td>${t}" of snow</td></tr>`).join("");
 }
@@ -212,6 +222,9 @@ function renderAll(){renderTabs();renderMap();renderTable()}
 
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;day=+b.dataset.k;renderAll()});
 $("q").addEventListener("input",renderTable);
+document.querySelector(".modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(!b)return;mode=b.dataset.m;
+  document.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("legname").textContent=mode==="delay"?"Delayed opening chance":"Closing chance";$("tip").style.display="none";renderAll()});
 $("sort").addEventListener("click",e=>{sortHigh=!sortHigh;e.currentTarget.setAttribute("aria-pressed",sortHigh);e.currentTarget.textContent=sortHigh?"Sort A to Z":"Sort by highest for selected day";renderTable()});
 $("map").addEventListener("mousemove",e=>{const p=e.target.closest("path");if(!p){$("tip").style.display="none";return}showTip(geo.byF[p.dataset.f],e.clientX,e.clientY)});
 $("map").addEventListener("mouseleave",()=>{$("tip").style.display="none"});

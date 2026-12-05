@@ -24,6 +24,7 @@ NWS_WEIGHT = 2.0          # the human-edited NWS forecast counts as two models
 ICE_TO_SNOW = 25.0        # 0.1" of freezing rain treated like 2.5" of snow (guess)
 STEEPNESS = 2.5           # how sharply the chance rises around the threshold
 DAYS = 7
+DELAY_SHARE = 0.4         # a 2-hour delay is a toss-up at about 40% of the closing amount (guess)
 
 # ---------------------------------------------------------------- helpers --
 def get_json(url, tries=3):
@@ -196,12 +197,18 @@ def effective_for_day(series, day):
         snow += carry * sb; ice += carry * ib
     return new_snow, new_ice, snow + ICE_TO_SNOW * ice
 
-def score(loc, sources, days, now):
+def load_calendar():
+    path = os.path.join(ROOT, "data", "calendar.json")
+    return json.load(open(path)) if os.path.exists(path) else {}
+
+def score(loc, sources, days, now, cal=None):
     t50 = loc["t50"]
+    t_delay = max(0.3, DELAY_SHARE * t50)
+    off_days = set((cal or {}).get("days_off", []))
     out = []
     for n, day in enumerate(days):
         lead = max(0.0, (datetime(day.year, day.month, day.day, 7, tzinfo=TZ) - now).total_seconds() / 86400)
-        wsum = psum = snow_sum = ice_sum = 0.0
+        wsum = psum = dsum = snow_sum = ice_sum = 0.0
         agree = used = 0
         for name, series in sources.items():
             r = effective_for_day(series, day)
@@ -209,14 +216,18 @@ def score(loc, sources, days, now):
                 continue
             snow, ice, eff = r
             w = NWS_WEIGHT if name == "nws" else 1.0
-            psum += w * p_close(eff, t50, lead)
+            pc = p_close(eff, t50, lead)
+            psum += w * pc
+            dsum += w * max(0.0, p_close(eff, t_delay, lead) - pc)
             wsum += w; snow_sum += w * snow; ice_sum += w * ice
             used += 1
             agree += eff >= 0.5 * t50
         if not wsum:
             out.append(None); continue
         p = psum / wsum
-        out.append({"i": round(10 * p), "p": round(p, 3), "snow": round(snow_sum / wsum, 1),
+        dp = min(dsum / wsum, 1 - p)
+        out.append({"i": round(10 * p), "p": round(p, 3), "d": round(10 * dp), "dp": round(dp, 3),
+                    "off": day.isoformat() in off_days, "snow": round(snow_sum / wsum, 1),
                     "ice": round(ice_sum / wsum, 2), "n": used, "agree": agree})
     return out
 
@@ -281,9 +292,10 @@ def main():
             print("No forecast data; keeping previous data.json", file=sys.stderr)
             sys.exit(1)
 
+    calendar = load_calendar()
     result = {}
     for loc in locs:
-        result[loc["fips"]] = score(loc, merged.get(loc["fips"], {}), days, now)
+        result[loc["fips"]] = score(loc, merged.get(loc["fips"], {}), days, now, calendar.get(loc["fips"]))
 
     hour = now.hour
     label = "6 AM" if hour < 11 else ("2 PM" if hour < 18 else "8 PM")
@@ -292,6 +304,7 @@ def main():
         "run": label,
         "sample": sample,
         "sources": used,
+        "calendars": sorted(calendar),
         "days": [{"date": d.isoformat(), "dow": d.strftime("%a"), "label": d.strftime("%a %b %-d"),
                   "weekend": d.weekday() >= 5} for d in days],
         "index": result,

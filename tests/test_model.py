@@ -1,0 +1,35 @@
+import os, sys, unittest
+from datetime import date, datetime, timedelta
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+import update_index as u
+
+def series(snow_per_hour, temp, start, hours=24 * 6):
+    return {u.hour_key(start + timedelta(hours=k)): (snow_per_hour if 30 <= k < 42 else 0.0, 0.0, temp)
+            for k in range(hours)}
+
+class Model(unittest.TestCase):
+    def test_chance_rises_with_snow(self):
+        ps = [u.p_close(s, 1.5, 1) for s in (0, 0.5, 1.5, 4, 10)]
+        self.assertEqual(ps[0], 0)
+        self.assertTrue(all(a < b for a, b in zip(ps, ps[1:])))
+        self.assertAlmostEqual(u.p_close(1.5, 1.5, 0), 0.5, delta=0.08)
+
+    def test_score_delay_and_calendar(self):
+        now = datetime(2026, 12, 7, 5, 50, tzinfo=u.TZ)
+        start = datetime(2026, 12, 6, 0, tzinfo=u.TZ)
+        loc = {"t50": 2.0}
+        src = {"a": series(0.25, 28, start)}       # 3" of snow Dec 7, 6 AM-6 PM
+        days = [date(2026, 12, 7), date(2026, 12, 8)]
+        out = u.score(loc, src, days, now, {"days_off": ["2026-12-07"]})
+        self.assertTrue(out[0]["off"]); self.assertFalse(out[1]["off"])
+        self.assertGreaterEqual(out[1]["i"], 5)
+        for x in out:
+            self.assertLessEqual(x["p"] + x["dp"], 1.0001)
+            self.assertTrue(0 <= x["i"] <= 10 and 0 <= x["d"] <= 10)
+
+    def test_no_data_is_none(self):
+        now = datetime(2026, 12, 7, 5, tzinfo=u.TZ)
+        self.assertEqual(u.score({"t50": 1}, {}, [date(2026, 12, 7)], now), [None])
+
+if __name__ == "__main__":
+    unittest.main()
