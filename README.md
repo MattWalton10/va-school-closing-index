@@ -15,6 +15,13 @@ of Virginia's 133 counties and independent cities, 7 days out.
 * `archive/sci-v2/` holds the earlier SCI v2 prototype; its delayed-opening score and
   calendar ideas were merged into the main model.
 
+* `.github/workflows/status.yml` runs every hour at five past: `scripts/check_status.py`
+  reads each division's home page (`data/divisions.json`) for weather closing/delay
+  notices and writes `site/status.json`. Sites that refuse automated readers are skipped.
+* Correct or add a closing by hand: edit `data/status_overrides.csv` on GitHub
+  (`fips,date,status,detail,source_url`; status is closed, delay, early, virtual or open
+  to clear a wrong automatic report). It shows within the hour.
+
 Change a threshold: edit `REGIONS` in `scripts/build_geo.py`, run it, commit.
 Test without internet: `python3 scripts/update_index.py --sample` (made-up storm).
 
