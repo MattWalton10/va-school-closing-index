@@ -19,7 +19,7 @@ permissions:
   pages: write
   actions: read
   id-token: write
-concurrency: { group: pages, cancel-in-progress: false }
+concurrency: { group: status, cancel-in-progress: false }
 jobs:
   status:
     runs-on: ubuntu-latest
