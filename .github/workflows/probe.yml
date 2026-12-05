@@ -1,0 +1,10 @@
+name: probe counter
+on:
+  push:
+    branches: [gc-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for p in TOTAL %2F %2Fva-school-closing-index%2F; do echo "== $p"; curl -s -i -H "Origin: https://mattwalton10.github.io" "https://mattwalton.goatcounter.com/counter/$p.json" | head -20; echo; done
