@@ -1,0 +1,35 @@
+import os, sys, unittest
+from datetime import date, datetime
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+import check_status as c
+
+NOW = datetime(2026, 12, 7, 6, 0, tzinfo=c.TZ)
+TODAY = date(2026, 12, 7)
+
+class Scan(unittest.TestCase):
+    def s(self, text):
+        return [(d.isoformat(), st) for d, st, _ in c.scan(text, TODAY, NOW)]
+
+    def test_closed_today(self):
+        self.assertEqual(self.s("Due to snow and icy roads, all schools are closed today, Monday, December 7."),
+                         [("2026-12-07", "closed")])
+
+    def test_delay_tomorrow(self):
+        self.assertEqual(self.s("Because of the winter weather forecast, schools will open on a two-hour delay tomorrow."),
+                         [("2026-12-08", "delay")])
+
+    def test_closed_beats_delay(self):
+        r = self.s("UPDATE: Schools are closed today due to weather. Earlier: two-hour delay today for snow.")
+        self.assertEqual(r, [("2026-12-07", "closed")])
+
+    def test_breaks_and_unrelated_are_ignored(self):
+        self.assertEqual(self.s("Schools are closed today through January 2 for winter break."), [])
+        self.assertEqual(self.s("Weather: sunny. Schools closed on Thanksgiving."), [])
+        self.assertEqual(self.s("Two-hour delay schedule for snow days is posted on our website."), [])
+
+    def test_page_text(self):
+        t, x = c.page_text("<html><title>Test &amp; Co</title><script>closed today</script><p>Hello <b>world</b></p>")
+        self.assertEqual(t, "Test & Co"); self.assertNotIn("closed", x); self.assertIn("Hello world", x)
+
+if __name__ == "__main__":
+    unittest.main()

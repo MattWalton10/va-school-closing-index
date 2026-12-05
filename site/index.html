@@ -71,6 +71,16 @@ th.we{opacity:.7}
 .method ul{padding-left:20px;margin:0}
 table.t50{font-size:14px;width:auto}
 table.t50 td,table.t50 th{text-align:left;position:static;background:none;white-space:normal}
+.mk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 12px "Red Hat Text",sans-serif;font-style:normal;color:#fff;border:2px solid #fff}
+.dot.c,.st-closed{background:#b3122e}.dot.d,.st-delay{background:#7b3fe4}.dot.e,.st-early{background:#0b7d74}.dot.v,.st-virtual{background:#4a5680}
+.reports{margin-top:22px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.reports h2{font-size:24px;margin:0 0 4px}.r2{color:var(--mute);margin:0 0 10px;font-size:14px}
+.reports ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.reports li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.reports li small{grid-column:2;color:var(--mute);font-size:13px}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-weight:700;font-size:13px;color:#fff}
+#map .mark{pointer-events:none}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 a{color:#9fd6ff}
 @media(max-width:600px){table{font-size:13px}td:first-child small{display:none}td:first-child{white-space:normal;min-width:110px}th,td{padding:7px 6px}.chip{min-width:28px}.tip{width:220px}}
@@ -96,7 +106,12 @@ a{color:#9fd6ff}
       <svg id="map" role="img" aria-label="Map of Virginia localities coloured by closing index"></svg>
       <div class="tip" id="tip"></div>
     </div>
-    <div class="legend"><div class="bar" id="bar"></div><span id="legname">Closing chance</span><span>Grey = weekend or school break</span></div>
+    <div class="legend"><div class="bar" id="bar"></div><span id="legname">Closing chance</span><span>Grey = weekend or school break</span><span class="mk"><i class="dot c">C</i> reported closed <i class="dot d">D</i> delayed <i class="dot e">E</i> early dismissal <i class="dot v">V</i> virtual</span></div>
+    <div class="reports" id="reports" hidden>
+      <h2 id="rephead">Reported closings and delays</h2>
+      <p class="r2" id="repmeta"></p>
+      <ul id="replist"></ul>
+    </div>
   </div>
 </section>
 
@@ -138,6 +153,7 @@ a{color:#9fd6ff}
         <p>Independent cities get a slightly higher threshold (about 15%) because their compact road networks are cleared faster.</p>
         <h3 style="margin-top:16px">What this is based on, and what it isn't</h3>
         <p>No public record lists every Virginia school closure by day. A University of Richmond study of 93 Virginia school districts from 1963 to 2015 found roughly 0.87 closure days for every winter day with half an inch of snow or more, and more closures in cold winters. National mapping shows southeast Virginia closing for well under an inch while the north and mountains hold out for about three. These thresholds are estimates built from that, not a fitted statistical model, and they will improve as real closures are compared with the forecasts.</p>
+        <p>Reported closings and delays come from an hourly automatic read of each school division's own website, plus corrections entered by hand. Sites that post alerts in ways a simple reader can't see may be missed or caught late.</p>
         <p>School breaks are marked only where we have checked the division's calendar (<span id="calnames"></span>); elsewhere only weekends are greyed out. It does not know about virtual days or road crews' progress. This is not an official announcement. Always check your school division.</p>
       </div>
     </div>
@@ -158,7 +174,9 @@ const DARKTEXT=new Set([4,5,6,7,8]);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chipStyle=i=>`background:${COLORS[i]};color:${DARKTEXT.has(i)?"#0b1433":"#fff"}`;
-let geo,data,day=0,sortHigh=false,sel=null,mode="close";
+let geo,data,day=0,sortHigh=false,sel=null,mode="close",status={reports:{}};
+const SLABEL={closed:"Closed",delay:"Delayed",early:"Early dismissal",virtual:"Virtual day"};
+const report=(f,k)=>(status.reports[f]||[]).find(r=>r.date===data.days[k]?.date);
 const val=v=>mode==="delay"?v.d:v.i;
 const prob=v=>mode==="delay"?v.dp:v.p;
 
@@ -180,6 +198,23 @@ function renderMap(){
   // draw small cities on top so they stay hoverable
   [...svg.querySelectorAll("path")].filter(p=>geo.byF[p.dataset.f].city).forEach(p=>svg.appendChild(p));
   const h=svg.querySelector("path.hi");if(h)svg.appendChild(h);
+  const ns="http://www.w3.org/2000/svg";
+  svg.querySelectorAll("path").forEach(p=>{const r=report(p.dataset.f,day);if(!r)return;
+    const b=p.getBBox(),g=document.createElementNS(ns,"g");g.setAttribute("class","mark");
+    const cx=b.x+b.width/2,cy=b.y+b.height/2;
+    g.innerHTML=`<circle cx="${cx}" cy="${cy}" r="9" class="st-${esc(r.status)}" fill="${{closed:"#b3122e",delay:"#7b3fe4",early:"#0b7d74",virtual:"#4a5680"}[r.status]||"#4a5680"}" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc((r.status[0]||"?").toUpperCase())}</text>`;
+    svg.appendChild(g)});
+  renderReports();
+}
+function renderReports(){
+  const d=data.days[day],rows=geo.localities.map(l=>[l,report(l.fips,day)]).filter(x=>x[1]);
+  const box=$("reports");
+  if(!status.checked){box.hidden=true;return}
+  box.hidden=false;
+  const ck=new Date(status.checked).toLocaleString("en-US",{hour:"numeric",minute:"2-digit",weekday:"short",timeZone:"America/New_York"});
+  $("rephead").textContent=`Reported closings and delays, ${d.label}`;
+  $("repmeta").textContent=`Checked ${ck} ET from ${status.sites-status.sites_failed} of ${status.sites} school division websites, every hour. Automatic reports can be wrong or late; always confirm with the division.`;
+  $("replist").innerHTML=rows.length?rows.map(([l,r])=>`<li><span class="badge st-${esc(r.status)}">${esc(SLABEL[r.status]||r.status)}</span><span>${esc(l.name)}${r.division?` · ${esc(r.division)}`:""}${r.source?` · <a href="${esc(r.source)}" rel="noopener">source</a>`:""}</span>${r.detail?`<small>“${esc(r.detail)}”${r.how==="manual"?" (entered by hand)":""}</small>`:""}</li>`).join(""):`<li class="r2">No closings or delays reported for this day yet.</li>`;
 }
 function renderTable(){
   const q=$("q").value.trim().toLowerCase();
@@ -187,6 +222,7 @@ function renderTable(){
   if(sortHigh)rows=[...rows].sort((a,b)=>((cell(b.fips,day)?prob(cell(b.fips,day)):-1)-(cell(a.fips,day)?prob(cell(a.fips,day)):-1))||a.name.localeCompare(b.name));
   $("th").innerHTML=`<tr><th>Locality</th>${data.days.map((d,k)=>`<th class="${d.weekend?"we":""}" ${k===day?'style="color:var(--accent)"':""}>${esc(d.dow)}<br>${esc(d.label.slice(4))}</th>`).join("")}</tr>`;
   $("tb").innerHTML=rows.length?rows.map(l=>`<tr data-f="${l.fips}" tabindex="0" class="${l.fips===sel?"sel":""}"><td>${esc(l.name)}<small>${esc(l.region)}</small></td>${data.days.map((d,k)=>{const v=cell(l.fips,k);
+    const rp=report(l.fips,k);if(rp)return `<td><span class="badge st-${esc(rp.status)}" title="${esc(rp.detail||"")}">${esc(SLABEL[rp.status]||rp.status)}</span></td>`;
     return `<td class="${d.weekend||v?.off?"we":""}">${v?`<span class="chip" style="${chipStyle(val(v))}" title="${v.off?"School break. ":""}${esc(words(val(v)))}${v.snow?`, about ${v.snow} in. new snow`:""}${v.ice?`, ${v.ice} in. ice`:""}">${val(v)}</span>`:"–"}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="8" class="empty">No county or city matches “${esc(q)}”.</td></tr>`;
 }
 function tipHTML(l){
@@ -195,6 +231,7 @@ function tipHTML(l){
   ${v?`<div class="big">${val(v)}<span style="font-size:16px;font-weight:500"> / 10 ${mode==="delay"?"delay":"closing"}</span></div><div>${d.weekend?"Weekend: no school. ":v.off?"School break: no school. ":""}${esc(words(val(v)))} on ${esc(d.label)}</div>
   <div class="r">${mode==="delay"?`Closing chance ${v.i} / 10`:`Delayed opening chance ${v.d} / 10`}</div>
   <div class="r">New snow about ${v.snow} in.${v.ice?`, ice ${v.ice} in.`:""} · ${v.agree} of ${v.n} sources near threshold</div>`:`<div class="r">No forecast for this day.</div>`}
+  ${(()=>{const r=report(l.fips,day);return r?`<div style="margin-top:6px"><span class="badge st-${esc(r.status)}">Reported: ${esc(SLABEL[r.status]||r.status)}</span></div>`:""})()}
   ${l.note?`<div class="r" style="margin-top:4px">${esc(l.note)}</div>`:""}
   <div class="strip">${data.days.map((dd,k)=>{const x=cell(l.fips,k);return `<span style="${x?chipStyle(val(x)):""}${dd.weekend||x?.off?";opacity:.5":""}">${x?val(x):"–"}<i>${esc(dd.dow)}</i></span>`}).join("")}</div>`;
 }
@@ -233,8 +270,9 @@ $("map").addEventListener("click",e=>{const p=e.target.closest("path");if(!p)ret
 $("tb").addEventListener("click",e=>{const r=e.target.closest("tr[data-f]");if(r){select(r.dataset.f,false);$("mapbox").scrollIntoView({behavior:"smooth",block:"center"})}});
 $("tb").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest("tr[data-f]");if(r)select(r.dataset.f,false)}});
 
-Promise.all([fetch("localities.json").then(r=>r.json()),fetch("data.json",{cache:"no-store"}).then(r=>r.json())]).then(([g,d])=>{
-  geo=g;geo.byF={};g.localities.forEach(l=>geo.byF[l.fips]=l);data=d;
+Promise.all([fetch("localities.json").then(r=>r.json()),fetch("data.json",{cache:"no-store"}).then(r=>r.json()),
+  fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([g,d,st])=>{
+  geo=g;geo.byF={};g.localities.forEach(l=>geo.byF[l.fips]=l);data=d;if(st&&st.reports)status=st;
   const firstSchool=d.days.findIndex(x=>!x.weekend);day=firstSchool<0?0:firstSchool;
   renderMeta();renderAll();
 }).catch(err=>{$("meta").textContent="The forecast could not be loaded. Please try again in a few minutes."});
