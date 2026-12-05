@@ -81,6 +81,9 @@ table.t50 td,table.t50 th{text-align:left;position:static;background:none;white-
 .reports li small{grid-column:2;color:var(--mute);font-size:13px}
 .badge{display:inline-block;padding:3px 8px;border-radius:6px;font-weight:700;font-size:13px;color:#fff}
 #map .mark{pointer-events:none}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.contact{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--accent);color:var(--bg);font:700 15px "Red Hat Text",sans-serif;text-decoration:none;white-space:nowrap}
+.contact:hover{filter:brightness(1.08)}.contact:focus-visible{outline:3px solid #fff;outline-offset:2px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 a{color:#9fd6ff}
 @media(max-width:600px){table{font-size:13px}td:first-child small{display:none}td:first-child{white-space:normal;min-width:110px}th,td{padding:7px 6px}.chip{min-width:28px}.tip{width:220px}}
@@ -90,7 +93,7 @@ a{color:#9fd6ff}
 <body>
 <header class="band">
   <div class="wrap">
-    <h1>Virginia School Closing Index</h1>
+    <div class="top"><h1>Virginia School Closing Index</h1><a class="contact" href="https://forms.gle/FwCDeGUBxfYRnxZP6" target="_blank" rel="noopener">Contact me</a></div>
     <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Switch to the delay view for the chance of a late start instead. Seven days out, refreshed at 6 AM, 2 PM and 8 PM.</p>
     <div class="meta" id="meta">Loading the latest forecast…</div>
     <div class="sample" id="sample">Sample data: this preview shows a made-up storm to test the page. It is not a forecast.</div>
@@ -163,7 +166,7 @@ a{color:#9fd6ff}
 
 <footer class="band">
   <div class="wrap">
-    Weather data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) and the <a href="https://www.weather.gov/">National Weather Service</a>. Boundaries: US Census Bureau via us-atlas. Research: Craft et al., <a href="https://facultystaff.richmond.edu/~ecraft/Winter%20Weather%20and%20School%20Cancellation%20in%20Virginia%208.3.17schools.pdf">Winter Weather and School Cancellation in Virginia</a>. Not affiliated with any school division or government agency.
+    Weather data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) and the <a href="https://www.weather.gov/">National Weather Service</a>. Boundaries: US Census Bureau via us-atlas. Research: Craft et al., <a href="https://facultystaff.richmond.edu/~ecraft/Winter%20Weather%20and%20School%20Cancellation%20in%20Virginia%208.3.17schools.pdf">Winter Weather and School Cancellation in Virginia</a>. Not affiliated with any school division or government agency. Questions, corrections or a closing we missed? <a href="https://forms.gle/FwCDeGUBxfYRnxZP6" target="_blank" rel="noopener">Contact me</a>.
   </div>
 </footer>
 
