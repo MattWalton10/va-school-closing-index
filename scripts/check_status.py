@@ -136,16 +136,17 @@ def main():
     now = datetime.now(TZ)
     today = now.date()
     divisions = json.load(open(os.path.join(ROOT, "data", "divisions.json")))
-    urls = sorted({u for _, u in divisions.values()})
+    key = lambda u: u if isinstance(u, str) else tuple(u)
+    urls = sorted({key(u) for _, u in divisions.values()}, key=str)
     with ThreadPoolExecutor(max_workers=8) as ex:
         results = dict(ex.map(check_site, [(u, today, now) for u in urls]))
 
     reports = {}
     for fips, (name, url) in divisions.items():
-        r = results[url]
+        r = results[key(url)]
         for when, status, snip in r.get("hits", []):
             reports.setdefault(fips, []).append({"date": when.isoformat(), "status": status, "division": name,
-                                                 "detail": snip[:220], "source": r.get("final", url), "how": "auto"})
+                                                 "detail": snip[:220], "source": r.get("final", ""), "how": "auto"})
     for row in load_overrides(today):
         fips = row["fips"].strip()
         lst = [x for x in reports.get(fips, []) if x["date"] != row["date"].strip()]
@@ -161,7 +162,7 @@ def main():
     for u in urls:
         r = results[u]
         if verbose or not r["ok"]:
-            print(("OK  " if r["ok"] else "FAIL"), u, "|", r.get("title") or r.get("error"), "|", r.get("final", ""))
+            print(("OK  " if r["ok"] else "FAIL"), u if isinstance(u, str) else " or ".join(u), "|", r.get("title") or r.get("error"), "|", r.get("final", ""))
     for f, lst in sorted(reports.items()):
         for x in lst:
             print("REPORT", f, x["date"], x["status"], x["how"], "|", x["detail"][:140])
