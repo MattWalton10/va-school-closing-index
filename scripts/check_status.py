@@ -417,7 +417,9 @@ def main():
     except Exception as e:
         print("could not send alert:", e, file=sys.stderr)
     out = {"checked": now.isoformat(timespec="minutes"), "today": today.isoformat(),
-           "sites": len(urls), "sites_failed": len(failed), "reports": reports}
+           "sites": len(urls), "sites_failed": len(failed), "reports": reports,
+           # localities whose division site could be read this hour: no notice there means "open"
+           "read": sorted(f for f, (n, u) in divisions.items() if results[key(u)]["ok"])}
     json.dump(out, open(os.path.join(ROOT, "site", "status.json"), "w"), separators=(",", ":"))
     print(f"checked {len(urls)} division sites, {len(failed)} unreachable, {sum(len(v) for v in reports.values())} reports")
 

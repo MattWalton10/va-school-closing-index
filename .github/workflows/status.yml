@@ -38,11 +38,14 @@ jobs:
           if [ "${{ inputs.probe_feeds }}" = "true" ]; then ARGS="$ARGS --probe-feeds"; fi
           if [ "${{ inputs.test_alert }}" = "true" ]; then ARGS="$ARGS --test-alert"; fi
           python3 scripts/check_status.py $ARGS
+      - name: Save what schools did, for the report card
+        run: python3 scripts/scorecard.py outcomes || echo "report card skipped"
       - name: Save status
         run: |
           git config user.name "index-bot"
           git config user.email "index-bot@users.noreply.github.com"
-          git add site/status.json data/feeds.json 2>/dev/null || git add site/status.json
+          git add site/status.json data/history site/report.json
+          git add data/feeds.json 2>/dev/null || true
           git commit -m "Closings check $(TZ=America/New_York date '+%a %b %-d %-I:%M %p')" || echo "no change"
           git pull --rebase --autostash -X theirs && git push
       - uses: actions/configure-pages@v5

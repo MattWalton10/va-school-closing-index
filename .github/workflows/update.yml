@@ -27,11 +27,13 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Build index
         run: python3 scripts/update_index.py
+      - name: Save this forecast for the report card
+        run: python3 scripts/scorecard.py forecast || echo "report card skipped"
       - name: Save data (keeps a forecast history for checking against real closures)
         run: |
           git config user.name "index-bot"
           git config user.email "index-bot@users.noreply.github.com"
-          git add site/data.json data/nws_points.json
+          git add site/data.json data/nws_points.json data/history site/report.json
           git commit -m "Update index $(TZ=America/New_York date '+%a %b %-d %-I:%M %p')" || echo "no change"
           git pull --rebase --autostash -X theirs && git push
       - uses: actions/configure-pages@v5

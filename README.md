@@ -27,3 +27,11 @@ Test without internet: `python3 scripts/update_index.py --sample` (made-up storm
 
 Data: Open-Meteo (CC BY 4.0, non-commercial free tier), National Weather Service,
 US Census boundaries via us-atlas (ISC licence).
+
+## Report card
+
+`scripts/scorecard.py` saves each night-before forecast (`data/history/forecasts.json`) and what every
+division did (`data/history/outcomes.json`), then grades storm days into `site/report.json`, shown on the page.
+Outcomes come from the hourly closings check (readable division sites only). For a division the check can't
+read, add a row to `data/status_overrides.csv` after a storm day, with status `closed`, `delay` or `open`:
+any date works, and hand entries always win.
