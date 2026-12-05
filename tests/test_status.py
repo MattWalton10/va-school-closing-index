@@ -27,6 +27,10 @@ class Scan(unittest.TestCase):
         self.assertEqual(self.s("Weather: sunny. Schools closed on Thanksgiving."), [])
         self.assertEqual(self.s("Two-hour delay schedule for snow days is posted on our website."), [])
 
+    def test_other_dates_ignored(self):
+        self.assertEqual(self.s("Nominate a teacher today! Schools Closed Friday, November 20, 2026 due to snow and ice."), [])
+        self.assertEqual(self.s("Due to snow, schools are closed Tuesday, Dec. 8."), [("2026-12-08", "closed")])
+
     def test_page_text(self):
         t, x = c.page_text("<html><title>Test &amp; Co</title><script>closed today</script><p>Hello <b>world</b></p>")
         self.assertEqual(t, "Test & Co"); self.assertNotIn("closed", x); self.assertIn("Hello world", x)

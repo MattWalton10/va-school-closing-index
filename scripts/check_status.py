@@ -21,11 +21,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo("America/New_York")
 UA = "Mozilla/5.0 (compatible; va-school-closing-index/1.0; +https://mattwalton10.github.io/va-school-closing-index/)"
 
-def fetch(url):
+def fetch_one(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=25) as r:
         raw = r.read(3_000_000)
         return r.geturl(), raw.decode(r.headers.get_content_charset() or "utf-8", "replace")
+
+def fetch(urls):
+    """Try each listed address for a division in turn.  A site that refuses
+    automated readers (HTTP 403) is respected and reported as unreachable."""
+    err = None
+    for url in ([urls] if isinstance(urls, str) else urls):
+        try:
+            return fetch_one(url)
+        except urllib.error.HTTPError as e:
+            if e.code == 403:
+                raise
+            err = e
+        except Exception as e:
+            err = e
+    raise err
 
 def page_text(doc):
     title = re.search(r"<title[^>]*>(.*?)</title>", doc, re.S | re.I)
@@ -50,8 +65,32 @@ def day_words(d):
     return [d.strftime("%A").lower(), f"{d.strftime('%B').lower()} {d.day}", f"{d.strftime('%b').lower()}. {d.day}",
             f"{d.strftime('%b').lower()} {d.day}", f"{d.month}/{d.day}", f"{d.month}-{d.day}"]
 
+MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+ANY_DATE = re.compile(r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b"
+                      r"|\b(?:" + MONTHS + r"|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\.? \d{1,2}\b"
+                      r"|\b\d{1,2}/\d{1,2}\b")
+
+def which_day(near, today, tomorrow):
+    """today / tomorrow / None (about another day or no day named)."""
+    dates = [x.group(0).replace(".", "") for x in ANY_DATE.finditer(near)]
+    if dates:
+        tw = [w.replace(".", "") for w in day_words(today)]
+        mw = [w.replace(".", "") for w in day_words(tomorrow)]
+        if any(x in tw for x in dates):
+            return today
+        if any(x in mw for x in dates):
+            return tomorrow
+        return None
+    if re.search(r"\btoday\b|\btonight\b|\bthis morning\b", near):
+        return today
+    if re.search(r"\btomorrow\b", near):
+        return tomorrow
+    return None
+
 def scan(text, today, now):
-    """Return [(date, status, snippet)] for notices that mention today/tomorrow."""
+    """Return [(date, status, snippet)] for notices that mention today/tomorrow.
+    If a specific weekday or date is named close to the notice it must be
+    today's or tomorrow's; a bare 'today'/'tomorrow' only counts close by."""
     low = text.lower()
     tomorrow = today + timedelta(days=1)
     found = []
@@ -61,11 +100,7 @@ def scan(text, today, now):
             win = low[a:b]
             if not WEATHER.search(win) or NOT_WEATHER.search(win):
                 continue
-            when = None
-            if "tomorrow" in win or any(w in win for w in day_words(tomorrow)):
-                when = tomorrow
-            if "today" in win or "tonight" in win or any(w in win for w in day_words(today)):
-                when = today
+            when = which_day(low[max(0, m.start() - 80):m.end() + 80], today, tomorrow)
             if when is None:
                 continue
             snip = text[max(0, m.start() - 90):m.end() + 90].strip()
