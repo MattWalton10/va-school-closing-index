@@ -30,6 +30,8 @@ class Scan(unittest.TestCase):
     def test_other_dates_ignored(self):
         self.assertEqual(self.s("Nominate a teacher today! Schools Closed Friday, November 20, 2026 due to snow and ice."), [])
         self.assertEqual(self.s("Due to snow, schools are closed Tuesday, Dec. 8."), [("2026-12-08", "closed")])
+        # same weekday as today but a different date
+        self.assertEqual(self.s("Due to icy roads, schools closed Monday, November 30."), [])
 
     def test_page_text(self):
         t, x = c.page_text("<html><title>Test &amp; Co</title><script>closed today</script><p>Hello <b>world</b></p>")

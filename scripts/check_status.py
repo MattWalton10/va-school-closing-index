@@ -73,6 +73,10 @@ ANY_DATE = re.compile(r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|s
 def which_day(near, today, tomorrow):
     """today / tomorrow / None (about another day or no day named)."""
     dates = [x.group(0).replace(".", "") for x in ANY_DATE.finditer(near)]
+    # a month-and-day date is more specific than a weekday, so it decides
+    exact = [x for x in dates if re.search(r"\d", x)]
+    if exact:
+        dates = exact
     if dates:
         tw = [w.replace(".", "") for w in day_words(today)]
         mw = [w.replace(".", "") for w in day_words(tomorrow)]
