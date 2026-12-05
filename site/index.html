@@ -27,6 +27,8 @@ h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
 .summary{margin-top:16px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid var(--accent);max-width:80ch;line-height:1.5}
 .summary b{color:var(--ink)}
 .summary .sh{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:2px}
+.views{margin-top:8px;font-size:14px;color:var(--mute)}
+.views b{color:var(--ink)}
 .sample{margin-top:14px;padding:10px 14px;border-radius:8px;background:#5a1d2a;color:#ffe3e8;font-weight:500;display:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
 .modes{display:flex;gap:0;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%;overflow:hidden}
@@ -118,6 +120,7 @@ a{color:#9fd6ff}
     <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Switch to the delay view for the chance of a late start instead. Seven days out, refreshed at 6 AM, 2 PM and 8 PM.</p>
     <div class="summary" id="summary" hidden></div>
     <div class="meta" id="meta">Loading the latest forecast…</div>
+    <div class="views" id="views" hidden></div>
     <div class="sample" id="sample">Sample data: this preview shows a made-up storm to test the page. It is not a forecast.</div>
   </div>
 </header>
@@ -364,5 +367,11 @@ Promise.all([fetch("localities.json").then(r=>r.json()),fetch("data.json",{cache
 }).catch(err=>{$("meta").textContent="The forecast could not be loaded. Please try again in a few minutes."});
 }
 </script>
+<script>
+// Public visit count from GoatCounter (no cookies). Hidden if the count can't be loaded.
+fetch("https://mattwalton.goatcounter.com/counter/TOTAL.json").then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.count)return;const v=document.getElementById("views");v.innerHTML=`<b>${String(j.count).replace(/[^0-9,]/g,"")}</b> visits so far`;v.hidden=false}).catch(()=>{});
+</script>
+<script data-goatcounter="https://mattwalton.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
