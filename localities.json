@@ -1,0 +1,800 @@
+[
+  {
+    "id": "51001",
+    "name": "Accomack County",
+    "lat": 37.7348,
+    "lon": -75.6907
+  },
+  {
+    "id": "51003",
+    "name": "Albemarle County",
+    "lat": 37.9995,
+    "lon": -78.5619
+  },
+  {
+    "id": "51510",
+    "name": "Alexandria City",
+    "lat": 38.8153,
+    "lon": -77.0898
+  },
+  {
+    "id": "51005",
+    "name": "Alleghany County",
+    "lat": 37.7786,
+    "lon": -80.1071
+  },
+  {
+    "id": "51007",
+    "name": "Amelia County",
+    "lat": 37.3464,
+    "lon": -78.0427
+  },
+  {
+    "id": "51009",
+    "name": "Amherst County",
+    "lat": 37.6,
+    "lon": -79.1631
+  },
+  {
+    "id": "51011",
+    "name": "Appomattox County",
+    "lat": 37.378,
+    "lon": -78.7929
+  },
+  {
+    "id": "51013",
+    "name": "Arlington County",
+    "lat": 38.8816,
+    "lon": -77.1082
+  },
+  {
+    "id": "51015",
+    "name": "Augusta County",
+    "lat": 38.1791,
+    "lon": -79.3068
+  },
+  {
+    "id": "51017",
+    "name": "Bath County",
+    "lat": 38.0539,
+    "lon": -79.7364
+  },
+  {
+    "id": "51019",
+    "name": "Bedford County",
+    "lat": 37.3111,
+    "lon": -79.5661
+  },
+  {
+    "id": "51021",
+    "name": "Bland County",
+    "lat": 37.1276,
+    "lon": -81.0778
+  },
+  {
+    "id": "51023",
+    "name": "Botetourt County",
+    "lat": 37.5576,
+    "lon": -79.7589
+  },
+  {
+    "id": "51520",
+    "name": "Bristol City",
+    "lat": 36.6354,
+    "lon": -82.116
+  },
+  {
+    "id": "51025",
+    "name": "Brunswick County",
+    "lat": 36.8011,
+    "lon": -77.8411
+  },
+  {
+    "id": "51027",
+    "name": "Buchanan County",
+    "lat": 37.2884,
+    "lon": -82.0617
+  },
+  {
+    "id": "51029",
+    "name": "Buckingham County",
+    "lat": 37.5633,
+    "lon": -78.5589
+  },
+  {
+    "id": "51530",
+    "name": "Buena Vista City",
+    "lat": 37.7286,
+    "lon": -79.3564
+  },
+  {
+    "id": "51031",
+    "name": "Campbell County",
+    "lat": 37.2276,
+    "lon": -79.0964
+  },
+  {
+    "id": "51033",
+    "name": "Caroline County",
+    "lat": 38.0145,
+    "lon": -77.3679
+  },
+  {
+    "id": "51035",
+    "name": "Carroll County",
+    "lat": 36.7488,
+    "lon": -80.7455
+  },
+  {
+    "id": "51036",
+    "name": "Charles City County",
+    "lat": 37.3579,
+    "lon": -77.0821
+  },
+  {
+    "id": "51037",
+    "name": "Charlotte County",
+    "lat": 36.9735,
+    "lon": -78.6046
+  },
+  {
+    "id": "51540",
+    "name": "Charlottesville City",
+    "lat": 38.0398,
+    "lon": -78.4782
+  },
+  {
+    "id": "51550",
+    "name": "Chesapeake City",
+    "lat": 36.7083,
+    "lon": -76.2763
+  },
+  {
+    "id": "51041",
+    "name": "Chesterfield County",
+    "lat": 37.3902,
+    "lon": -77.6297
+  },
+  {
+    "id": "51043",
+    "name": "Clarke County",
+    "lat": 39.1227,
+    "lon": -77.9704
+  },
+  {
+    "id": "51570",
+    "name": "Colonial Heights City",
+    "lat": 37.2652,
+    "lon": -77.3984
+  },
+  {
+    "id": "51580",
+    "name": "Covington City",
+    "lat": 37.7807,
+    "lon": -79.9888
+  },
+  {
+    "id": "51045",
+    "name": "Craig County",
+    "lat": 37.4868,
+    "lon": -80.1917
+  },
+  {
+    "id": "51047",
+    "name": "Culpeper County",
+    "lat": 38.5037,
+    "lon": -78.0006
+  },
+  {
+    "id": "51049",
+    "name": "Cumberland County",
+    "lat": 37.5316,
+    "lon": -78.2191
+  },
+  {
+    "id": "51590",
+    "name": "Danville City",
+    "lat": 36.5924,
+    "lon": -79.4164
+  },
+  {
+    "id": "51051",
+    "name": "Dickenson County",
+    "lat": 37.1308,
+    "lon": -82.3607
+  },
+  {
+    "id": "51053",
+    "name": "Dinwiddie County",
+    "lat": 37.0895,
+    "lon": -77.6466
+  },
+  {
+    "id": "51595",
+    "name": "Emporia City",
+    "lat": 36.6954,
+    "lon": -77.5349
+  },
+  {
+    "id": "51057",
+    "name": "Essex County",
+    "lat": 37.9449,
+    "lon": -76.9622
+  },
+  {
+    "id": "51600",
+    "name": "Fairfax City",
+    "lat": 38.8523,
+    "lon": -77.3021
+  },
+  {
+    "id": "51059",
+    "name": "Fairfax County",
+    "lat": 38.8374,
+    "lon": -77.4131
+  },
+  {
+    "id": "51610",
+    "name": "Falls Church City",
+    "lat": 38.8837,
+    "lon": -77.1764
+  },
+  {
+    "id": "51061",
+    "name": "Fauquier County",
+    "lat": 38.7125,
+    "lon": -77.8164
+  },
+  {
+    "id": "51063",
+    "name": "Floyd County",
+    "lat": 36.9111,
+    "lon": -80.4083
+  },
+  {
+    "id": "51065",
+    "name": "Fluvanna County",
+    "lat": 37.8557,
+    "lon": -78.2669
+  },
+  {
+    "id": "51620",
+    "name": "Franklin City",
+    "lat": 36.677,
+    "lon": -76.9326
+  },
+  {
+    "id": "51067",
+    "name": "Franklin County",
+    "lat": 37.007,
+    "lon": -79.8632
+  },
+  {
+    "id": "51069",
+    "name": "Frederick County",
+    "lat": 39.2375,
+    "lon": -78.2236
+  },
+  {
+    "id": "51630",
+    "name": "Fredericksburg City",
+    "lat": 38.2984,
+    "lon": -77.4858
+  },
+  {
+    "id": "51640",
+    "name": "Galax City",
+    "lat": 36.6592,
+    "lon": -80.9279
+  },
+  {
+    "id": "51071",
+    "name": "Giles County",
+    "lat": 37.3135,
+    "lon": -80.6697
+  },
+  {
+    "id": "51073",
+    "name": "Gloucester County",
+    "lat": 37.422,
+    "lon": -76.575
+  },
+  {
+    "id": "51075",
+    "name": "Goochland County",
+    "lat": 37.7341,
+    "lon": -77.9667
+  },
+  {
+    "id": "51077",
+    "name": "Grayson County",
+    "lat": 36.6824,
+    "lon": -81.2367
+  },
+  {
+    "id": "51079",
+    "name": "Greene County",
+    "lat": 38.3304,
+    "lon": -78.48
+  },
+  {
+    "id": "51081",
+    "name": "Greensville County",
+    "lat": 36.7213,
+    "lon": -77.573
+  },
+  {
+    "id": "51083",
+    "name": "Halifax County",
+    "lat": 36.7995,
+    "lon": -78.9188
+  },
+  {
+    "id": "51650",
+    "name": "Hampton City",
+    "lat": 37.0527,
+    "lon": -76.3672
+  },
+  {
+    "id": "51085",
+    "name": "Hanover County",
+    "lat": 37.7717,
+    "lon": -77.5521
+  },
+  {
+    "id": "51660",
+    "name": "Harrisonburg City",
+    "lat": 38.4409,
+    "lon": -78.8707
+  },
+  {
+    "id": "51087",
+    "name": "Henrico County",
+    "lat": 37.5314,
+    "lon": -77.3033
+  },
+  {
+    "id": "51089",
+    "name": "Henry County",
+    "lat": 36.7,
+    "lon": -79.9859
+  },
+  {
+    "id": "51091",
+    "name": "Highland County",
+    "lat": 38.3859,
+    "lon": -79.5178
+  },
+  {
+    "id": "51670",
+    "name": "Hopewell City",
+    "lat": 37.2876,
+    "lon": -77.2946
+  },
+  {
+    "id": "51093",
+    "name": "Isle of Wight County",
+    "lat": 36.8942,
+    "lon": -76.6905
+  },
+  {
+    "id": "51095",
+    "name": "James City County",
+    "lat": 37.3169,
+    "lon": -76.804
+  },
+  {
+    "id": "51097",
+    "name": "King and Queen County",
+    "lat": 37.701,
+    "lon": -76.8567
+  },
+  {
+    "id": "51099",
+    "name": "King George County",
+    "lat": 38.2704,
+    "lon": -77.1801
+  },
+  {
+    "id": "51101",
+    "name": "King William County",
+    "lat": 37.714,
+    "lon": -77.1184
+  },
+  {
+    "id": "51103",
+    "name": "Lancaster County",
+    "lat": 37.7262,
+    "lon": -76.4619
+  },
+  {
+    "id": "51105",
+    "name": "Lee County",
+    "lat": 36.7437,
+    "lon": -82.9802
+  },
+  {
+    "id": "51678",
+    "name": "Lexington City",
+    "lat": 37.782,
+    "lon": -79.4442
+  },
+  {
+    "id": "51107",
+    "name": "Loudoun County",
+    "lat": 39.0854,
+    "lon": -77.6643
+  },
+  {
+    "id": "51109",
+    "name": "Louisa County",
+    "lat": 37.9453,
+    "lon": -77.9378
+  },
+  {
+    "id": "51111",
+    "name": "Lunenburg County",
+    "lat": 36.9342,
+    "lon": -78.2471
+  },
+  {
+    "id": "51680",
+    "name": "Lynchburg City",
+    "lat": 37.4009,
+    "lon": -79.1846
+  },
+  {
+    "id": "51113",
+    "name": "Madison County",
+    "lat": 38.429,
+    "lon": -78.2791
+  },
+  {
+    "id": "51683",
+    "name": "Manassas City",
+    "lat": 38.7442,
+    "lon": -77.4829
+  },
+  {
+    "id": "51685",
+    "name": "Manassas Park City",
+    "lat": 38.7717,
+    "lon": -77.4366
+  },
+  {
+    "id": "51690",
+    "name": "Martinsville City",
+    "lat": 36.6794,
+    "lon": -79.8709
+  },
+  {
+    "id": "51115",
+    "name": "Mathews County",
+    "lat": 37.4229,
+    "lon": -76.3493
+  },
+  {
+    "id": "51117",
+    "name": "Mecklenburg County",
+    "lat": 36.7143,
+    "lon": -78.3341
+  },
+  {
+    "id": "51119",
+    "name": "Middlesex County",
+    "lat": 37.6395,
+    "lon": -76.6314
+  },
+  {
+    "id": "51121",
+    "name": "Montgomery County",
+    "lat": 37.175,
+    "lon": -80.3743
+  },
+  {
+    "id": "51125",
+    "name": "Nelson County",
+    "lat": 37.7925,
+    "lon": -78.9045
+  },
+  {
+    "id": "51127",
+    "name": "New Kent County",
+    "lat": 37.5027,
+    "lon": -76.9891
+  },
+  {
+    "id": "51700",
+    "name": "Newport News City",
+    "lat": 37.0918,
+    "lon": -76.5059
+  },
+  {
+    "id": "51710",
+    "name": "Norfolk City",
+    "lat": 36.8944,
+    "lon": -76.2618
+  },
+  {
+    "id": "51131",
+    "name": "Northampton County",
+    "lat": 37.3196,
+    "lon": -75.8848
+  },
+  {
+    "id": "51133",
+    "name": "Northumberland County",
+    "lat": 37.8576,
+    "lon": -76.3907
+  },
+  {
+    "id": "51720",
+    "name": "Norton City",
+    "lat": 36.9307,
+    "lon": -82.6357
+  },
+  {
+    "id": "51135",
+    "name": "Nottoway County",
+    "lat": 37.1382,
+    "lon": -78.0695
+  },
+  {
+    "id": "51137",
+    "name": "Orange County",
+    "lat": 38.2551,
+    "lon": -77.9907
+  },
+  {
+    "id": "51139",
+    "name": "Page County",
+    "lat": 38.6265,
+    "lon": -78.4807
+  },
+  {
+    "id": "51141",
+    "name": "Patrick County",
+    "lat": 36.7071,
+    "lon": -80.2728
+  },
+  {
+    "id": "51730",
+    "name": "Petersburg City",
+    "lat": 37.2052,
+    "lon": -77.3908
+  },
+  {
+    "id": "51143",
+    "name": "Pittsylvania County",
+    "lat": 36.8233,
+    "lon": -79.3993
+  },
+  {
+    "id": "51735",
+    "name": "Poquoson City",
+    "lat": 37.1342,
+    "lon": -76.3573
+  },
+  {
+    "id": "51740",
+    "name": "Portsmouth City",
+    "lat": 36.8554,
+    "lon": -76.3502
+  },
+  {
+    "id": "51145",
+    "name": "Powhatan County",
+    "lat": 37.5518,
+    "lon": -77.8881
+  },
+  {
+    "id": "51147",
+    "name": "Prince Edward County",
+    "lat": 37.243,
+    "lon": -78.4585
+  },
+  {
+    "id": "51149",
+    "name": "Prince George County",
+    "lat": 37.1538,
+    "lon": -77.2513
+  },
+  {
+    "id": "51153",
+    "name": "Prince William County",
+    "lat": 38.7208,
+    "lon": -77.444
+  },
+  {
+    "id": "51155",
+    "name": "Pulaski County",
+    "lat": 37.0614,
+    "lon": -80.728
+  },
+  {
+    "id": "51750",
+    "name": "Radford City",
+    "lat": 37.1206,
+    "lon": -80.5616
+  },
+  {
+    "id": "51157",
+    "name": "Rappahannock County",
+    "lat": 38.6927,
+    "lon": -78.1289
+  },
+  {
+    "id": "51760",
+    "name": "Richmond City",
+    "lat": 37.5231,
+    "lon": -77.4603
+  },
+  {
+    "id": "51159",
+    "name": "Richmond County",
+    "lat": 37.9591,
+    "lon": -76.7422
+  },
+  {
+    "id": "51770",
+    "name": "Roanoke City",
+    "lat": 37.2733,
+    "lon": -79.9599
+  },
+  {
+    "id": "51161",
+    "name": "Roanoke County",
+    "lat": 37.2651,
+    "lon": -80.1503
+  },
+  {
+    "id": "51163",
+    "name": "Rockbridge County",
+    "lat": 37.8096,
+    "lon": -79.4408
+  },
+  {
+    "id": "51165",
+    "name": "Rockingham County",
+    "lat": 38.5287,
+    "lon": -78.9403
+  },
+  {
+    "id": "51167",
+    "name": "Russell County",
+    "lat": 36.9265,
+    "lon": -82.0746
+  },
+  {
+    "id": "51775",
+    "name": "Salem City",
+    "lat": 37.2892,
+    "lon": -80.0689
+  },
+  {
+    "id": "51169",
+    "name": "Scott County",
+    "lat": 36.7386,
+    "lon": -82.5827
+  },
+  {
+    "id": "51171",
+    "name": "Shenandoah County",
+    "lat": 38.8534,
+    "lon": -78.587
+  },
+  {
+    "id": "51173",
+    "name": "Smyth County",
+    "lat": 36.8242,
+    "lon": -81.5115
+  },
+  {
+    "id": "51175",
+    "name": "Southampton County",
+    "lat": 36.7702,
+    "lon": -77.0968
+  },
+  {
+    "id": "51177",
+    "name": "Spotsylvania County",
+    "lat": 38.1832,
+    "lon": -77.6579
+  },
+  {
+    "id": "51179",
+    "name": "Stafford County",
+    "lat": 38.4172,
+    "lon": -77.4765
+  },
+  {
+    "id": "51790",
+    "name": "Staunton City",
+    "lat": 38.1579,
+    "lon": -79.0632
+  },
+  {
+    "id": "51800",
+    "name": "Suffolk City",
+    "lat": 36.7328,
+    "lon": -76.6215
+  },
+  {
+    "id": "51181",
+    "name": "Surry County",
+    "lat": 37.0967,
+    "lon": -76.8967
+  },
+  {
+    "id": "51183",
+    "name": "Sussex County",
+    "lat": 36.9142,
+    "lon": -77.2818
+  },
+  {
+    "id": "51185",
+    "name": "Tazewell County",
+    "lat": 37.1345,
+    "lon": -81.6008
+  },
+  {
+    "id": "51810",
+    "name": "Virginia Beach City",
+    "lat": 36.7426,
+    "lon": -76.0346
+  },
+  {
+    "id": "51187",
+    "name": "Warren County",
+    "lat": 38.8978,
+    "lon": -78.1972
+  },
+  {
+    "id": "51191",
+    "name": "Washington County",
+    "lat": 36.7608,
+    "lon": -81.9561
+  },
+  {
+    "id": "51820",
+    "name": "Waynesboro City",
+    "lat": 38.0664,
+    "lon": -78.9049
+  },
+  {
+    "id": "51193",
+    "name": "Westmoreland County",
+    "lat": 38.1215,
+    "lon": -76.7378
+  },
+  {
+    "id": "51830",
+    "name": "Williamsburg City",
+    "lat": 37.2791,
+    "lon": -76.694
+  },
+  {
+    "id": "51840",
+    "name": "Winchester City",
+    "lat": 39.1701,
+    "lon": -78.172
+  },
+  {
+    "id": "51195",
+    "name": "Wise County",
+    "lat": 37.0014,
+    "lon": -82.6308
+  },
+  {
+    "id": "51197",
+    "name": "Wythe County",
+    "lat": 36.9133,
+    "lon": -81.056
+  },
+  {
+    "id": "51199",
+    "name": "York County",
+    "lat": 37.2371,
+    "lon": -76.5511
+  }
+]
