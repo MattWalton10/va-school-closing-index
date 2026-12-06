@@ -9,8 +9,9 @@ jobs:
       - env:
           T: ${{ secrets.GOATCOUNTER_TOKEN }}
         run: |
-          echo "token length: ${#T}"
           end=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:00:00Z')
-          for q in "stats/total?start=2026-12-01T00:00:00Z&end=$end" "stats/total" "me"; do
-            echo "== $q"; curl -s -w '\nHTTP %{http_code}\n' -H "Authorization: Bearer $T" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/$q" | head -c 600; echo
-          done
+          curl -s "https://mattwalton.goatcounter.com/api/v0/stats/total?start=2026-12-01T00:00:00Z&end=$end" -H "Authorization: Bearer $T" -H "Content-Type: application/json" > t.json
+          jq -c '{total,total_utc,days:[.stats[]|{day,daily}]}' t.json
+          echo "== with -sf"; n=$(curl -sf -m 30 -H "Authorization: Bearer $T" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/stats/total?start=2026-12-01T00:00:00Z&end=$end" | jq -r '.total // empty'); echo "rc=$? n=$n"
+          curl -s -H "Authorization: Bearer $T" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/stats/hits?start=2026-12-01T00:00:00Z&end=$end&limit=20" | jq -c '[.hits[]?|{path,count}]' | head -c 800; echo
+          curl -s "https://mattwalton.goatcounter.com/counter/TOTAL.json"; echo
