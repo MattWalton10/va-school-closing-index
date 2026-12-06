@@ -1,0 +1,401 @@
+{
+ "Alleghany Highlands Public Schools": {
+  "home": "https://www.ahps.k12.va.us/",
+  "pages": [
+   "https://www.ahps.k12.va.us/news/district_headlines/ahps_calendar_change_to_affect_schools",
+   "https://www.ahps.k12.va.us/news/district_headlines/ahps_revises_academic_calendar_feb17_school_day",
+   "https://www.ahps.k12.va.us/news/district_headlines/weather_closures_prompt_a_h_p_s_calendar_updates",
+   "https://www.ahps.k12.va.us/parents_and_students/academic_calendar",
+   "https://www.ahps.k12.va.us/common/pages/GetFile.ashx?key=7GMrATid"
+  ],
+  "docs": []
+ },
+ "Amelia County Public Schools": {
+  "home": "https://www.amelia.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Augusta County Public Schools": {
+  "home": "https://www.augusta.k12.va.us/",
+  "pages": [
+   "https://www.augusta.k12.va.us/browse/227009"
+  ],
+  "docs": []
+ },
+ "Bath County Public Schools": {
+  "home": "https://www.bath.k12.va.us/",
+  "pages": [
+   "https://www.bath.k12.va.us/events"
+  ],
+  "docs": []
+ },
+ "Bland County Public Schools": {
+  "home": "https://www.bland.k12.va.us/",
+  "pages": [
+   "https://www.bland.k12.va.us/apps/pages/index.jsp?uREC_ID=4475583&type=d&pREC_ID=2754308",
+   "https://www.bland.k12.va.us/apps/pages/index.jsp?uREC_ID=4475583&type=d&pREC_ID=2754309",
+   "https://www.bland.k12.va.us/apps/pages/index.jsp?uREC_ID=4475587&type=d&pREC_ID=2754322"
+  ],
+  "docs": [],
+  "errors": [
+   "https://4.files.edl.io/7856/07/17/26/171230-52044afb-40e1-42df-b678-a5b87f377f77.pdf: robots",
+   "https://4.files.edl.io/a78b/11/16/26/151219-ce97874c-95a7-4476-ad53-e25755d1c826.pdf: robots",
+   "https://4.files.edl.io/b865/07/17/26/173251-fe007df7-b71f-4077-9291-5d9f3d086854.pdf: robots",
+   "https://4.files.edl.io/cdbb/07/17/26/173225-442bb2e0-ebea-4b44-b264-7470878b2830.pdf: robots"
+  ]
+ },
+ "Bristol Virginia Public Schools": {
+  "home": "https://www.bvps.org/",
+  "pages": [
+   "https://www.bvps.org/page/calendar"
+  ],
+  "docs": []
+ },
+ "Brunswick County Public Schools": {
+  "home": "https://www.brun.k12.va.us/",
+  "pages": [],
+  "docs": [],
+  "error": "RuntimeError('robots')"
+ },
+ "Buckingham County Public Schools": {
+  "home": "https://www.bcpschools.org/",
+  "pages": [
+   "https://www.bcpschools.org/o/bcps/page/district-calendar"
+  ],
+  "docs": []
+ },
+ "Buena Vista City Public Schools": {
+  "home": "https://www.bvcps.net/",
+  "pages": [
+   "https://www.bvcps.net/events"
+  ],
+  "docs": []
+ },
+ "Charles City County Public Schools": {
+  "home": "https://www.ccps.net/",
+  "pages": [
+   "https://www.ccps.net/division-calendars",
+   "https://www.ccps.net/ccps-approved-division-calendar-25",
+   "https://www.ccps.net/assessment-calendar-25-26",
+   "https://www.ccps.net/ccps-approved-division-calendar-26",
+   "https://www.ccps.net/ccps-approved-division-calendar-27",
+   "https://www.ccps.net/page/page_calendar?calID=146055&accessibility=enabled"
+  ],
+  "docs": []
+ },
+ "Charlotte County Public Schools": {
+  "home": "https://www.ccpsk12.org/",
+  "pages": [
+   "https://www.ccpsk12.org/apps/pages/index.jsp?uREC_ID=4377534&type=d&pREC_ID=2580961"
+  ],
+  "docs": [],
+  "errors": [
+   "https://4.files.edl.io/2dcf/07/31/26/192852-dc1abe38-a9af-451b-b4a5-50f7a6e74106.pdf: robots",
+   "https://4.files.edl.io/32cf/02/14/25/141953-c7004454-58c0-4638-b969-5f41c6266318.pdf: robots",
+   "https://4.files.edl.io/32cf/02/14/25/141953-c7004454-58c0-4638-b969-5f41c6266318.pdf: robots",
+   "https://4.files.edl.io/7ae2/04/17/25/174142-7445be7a-5b13-49bb-abf6-b039c91a0241.pdf: robots"
+  ]
+ },
+ "Colonial Heights Public Schools": {
+  "home": "https://www.colonialhts.net/",
+  "pages": [],
+  "docs": []
+ },
+ "Craig County Public Schools": {
+  "home": "https://www.craig.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Cumberland County Public Schools": {
+  "home": "https://www.cucps.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Dickenson County Public Schools": {
+  "home": "https://www.dcps.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Essex County Public Schools": {
+  "home": "https://www.essex.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Falls Church City Public Schools": {
+  "home": "https://www.fccps.org/",
+  "pages": [
+   "https://www.fccps.org/page/calendars"
+  ],
+  "docs": []
+ },
+ "Floyd County Public Schools": {
+  "home": "https://www.floyd.k12.va.us/",
+  "pages": [],
+  "docs": [],
+  "error": "<HTTPError 403: 'Forbidden'>"
+ },
+ "Franklin City Public Schools": {
+  "home": "https://www.fcpsva.org/",
+  "pages": [],
+  "docs": [],
+  "error": "RuntimeError('robots')"
+ },
+ "Galax City Public Schools": {
+  "home": "https://www.galaxcityschools.org/",
+  "pages": [],
+  "docs": [],
+  "error": "URLError(gaierror(-2, 'Name or service not known'))"
+ },
+ "Giles County Public Schools": {
+  "home": "https://www.gilesk12.org/",
+  "pages": [],
+  "docs": [],
+  "error": "<HTTPError 403: 'Forbidden'>"
+ },
+ "Goochland County Public Schools": {
+  "home": "https://www.glnd.k12.va.us/",
+  "pages": [],
+  "docs": [],
+  "error": "URLError(TimeoutError('timed out'))"
+ },
+ "Grayson County Public Schools": {
+  "home": "https://www.grayson.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Greene County Public Schools": {
+  "home": "https://www.greenecountyschools.com/",
+  "pages": [],
+  "docs": [],
+  "error": "<HTTPError 403: 'Forbidden'>"
+ },
+ "Greensville County Public Schools": {
+  "home": "https://www.gcps1.com/",
+  "pages": [],
+  "docs": [],
+  "error": "RuntimeError('robots')"
+ },
+ "Highland County Public Schools": {
+  "home": "https://www.highland.k12.va.us/",
+  "pages": [
+   "https://www.highland.k12.va.us/documents/district/school-calendars/351757"
+  ],
+  "docs": []
+ },
+ "Hopewell City Public Schools": {
+  "home": "https://www.hopewell.k12.va.us/",
+  "pages": [
+   "https://www.hopewell.k12.va.us/146004_2",
+   "https://www.hopewell.k12.va.us/44928_1",
+   "https://www.hopewell.k12.va.us/balanced-calendar-2",
+   "https://www.hopewell.k12.va.us/balanced-calendar-home",
+   "https://www.hopewell.k12.va.us/206095_3",
+   "https://www.hopewell.k12.va.us/206096_3",
+   "https://www.hopewell.k12.va.us/206097_3",
+   "https://www.hopewell.k12.va.us/94485_3",
+   "https://www.hopewell.k12.va.us/theory-of-change",
+   "https://www.hopewell.k12.va.us/calendar"
+  ],
+  "docs": []
+ },
+ "King William County Public Schools": {
+  "home": "https://www.kwcps.k12.va.us/",
+  "pages": [
+   "https://www.kwcps.k12.va.us/page/division-calendar"
+  ],
+  "docs": []
+ },
+ "King and Queen County Public Schools": {
+  "home": "https://www.kqps.net/",
+  "pages": [
+   "https://www.kqps.net/documents/news/division-calendars/556161"
+  ],
+  "docs": [],
+  "errors": [
+   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/2340/kqcps/2641381/KQPS_ARP_ESSER_Spending_Plan.pdf: robots"
+  ]
+ },
+ "Lancaster County Public Schools": {
+  "home": "https://www.lcs.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Lee County Public Schools": {
+  "home": "https://www.lee.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Lexington City Schools": {
+  "home": "https://www.lexedu.org/",
+  "pages": [],
+  "docs": [],
+  "error": "RuntimeError('robots')"
+ },
+ "Lunenburg County Public Schools": {
+  "home": "https://www.lunenburgcountyschools.org/",
+  "pages": [],
+  "docs": []
+ },
+ "Madison County Public Schools": {
+  "home": "https://www.madisonschools.k12.va.us/",
+  "pages": [],
+  "docs": [],
+  "error": "<HTTPError 403: 'Forbidden'>"
+ },
+ "Manassas City Public Schools": {
+  "home": "https://www.mcpsva.org/",
+  "pages": [],
+  "docs": []
+ },
+ "Martinsville City Public Schools": {
+  "home": "https://www.martinsville.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Mathews County Public Schools": {
+  "home": "https://www.mathews.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Middlesex County Public Schools": {
+  "home": "https://www.mcps.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Nelson County Public Schools": {
+  "home": "https://www.nelson.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Northampton County Public Schools": {
+  "home": "https://www.ncpsk12.com/",
+  "pages": [
+   "https://www.ncpsk12.com/page/school-calendar"
+  ],
+  "docs": []
+ },
+ "Northumberland County Public Schools": {
+  "home": "https://www.nucps.net/",
+  "pages": [],
+  "docs": []
+ },
+ "Nottoway County Public Schools": {
+  "home": "https://www.nottowayschools.org/",
+  "pages": [],
+  "docs": []
+ },
+ "Patrick County Public Schools": {
+  "home": "https://www.patrick.k12.va.us/",
+  "pages": [
+   "https://www.patrick.k12.va.us/division_information/patrick_county_school_board/2026_meeting_calendar",
+   "https://www.patrick.k12.va.us/calendar",
+   "https://www.patrick.k12.va.us/calendar/2026-2027schoolcalendar",
+   "https://www.patrick.k12.va.us/calendar/2026-2027SchoolCalendar"
+  ],
+  "docs": []
+ },
+ "Poquoson City Public Schools": {
+  "home": "https://www.poquoson.k12.va.us/",
+  "pages": [],
+  "docs": [],
+  "error": "<HTTPError 403: 'Forbidden'>"
+ },
+ "Portsmouth Public Schools": {
+  "home": "https://www.ppsk12.us/",
+  "pages": [
+   "https://www.ppsk12.us/o/pps/events?section_ids=429470&view=list-all"
+  ],
+  "docs": []
+ },
+ "Prince Edward County Public Schools": {
+  "home": "https://www.pecps.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Rappahannock County Public Schools": {
+  "home": "https://www.rappahannockschools.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Richmond County Public Schools": {
+  "home": "https://www.richmond-county.k12.va.us/",
+  "pages": [],
+  "docs": [],
+  "error": "<HTTPError 403: 'Forbidden'>"
+ },
+ "Russell County Public Schools": {
+  "home": "https://www.russell.k12.va.us/",
+  "pages": [],
+  "docs": []
+ },
+ "Shenandoah County Public Schools": {
+  "home": "https://www.shenandoah.k12.va.us/",
+  "pages": [
+   "https://www.shenandoah.k12.va.us/en-US/pages/1f9a8419-8884-4199-8f5d-d299e648ec41",
+   "https://www.shenandoah.k12.va.us/en-US/calendar"
+  ],
+  "docs": []
+ },
+ "Smyth County Schools": {
+  "home": "https://www.scsb.org/",
+  "pages": [],
+  "docs": []
+ },
+ "Staunton City Schools": {
+  "home": "https://www.staunton.k12.va.us/",
+  "pages": [
+   "https://www.staunton.k12.va.us/en-US/pages/7319ef72-57be-45b0-84a3-bb90ffa4779e"
+  ],
+  "docs": []
+ },
+ "Surry County Public Schools": {
+  "home": "https://www.surryschools.net/",
+  "pages": [
+   "https://www.surryschools.net/events"
+  ],
+  "docs": []
+ },
+ "Sussex County Public Schools": {
+  "home": "https://www.sussex.k12.va.us/",
+  "pages": [
+   "https://www.sussex.k12.va.us/events"
+  ],
+  "docs": []
+ },
+ "Westmoreland County Public Schools": {
+  "home": "https://www.wmlcps.org/",
+  "pages": [
+   "https://www.wmlcps.org/calendar",
+   "https://www.wmlcps.org/calendar/events_calendar",
+   "https://www.wmlcps.org/school_board/events_calendar"
+  ],
+  "docs": [
+   {
+    "url": "https://cdnsm5-ss20.sharpschool.com/UserFiles/Servers/Server_2725815/File/Calendar/2026-2027%20APPROVED%20Calendar.pdf",
+    "title": "2026-27 Approved WMLCPS Instructional Calendar",
+    "kind": "pdf",
+    "chars": 7685
+   },
+   {
+    "url": "https://cdnsm5-ss20.sharpschool.com/UserFiles/Servers/Server_2725815/File/Calendar/2026-2027%20APPROVED%20Calendar.pdf",
+    "title": "2026-27 Approved WMLCPS Instructional Calendar",
+    "kind": "pdf",
+    "chars": 7685
+   }
+  ],
+  "errors": [
+   "https://cdnsm5-ss20.sharpschool.com/UserFiles/Servers/Server_2725815/File/Calendar/2026-2027%20APPROVED%20Calendar.pdf: robots"
+  ]
+ },
+ "Wise County Public Schools": {
+  "home": "https://www.wise.k12.va.us/",
+  "pages": [],
+  "docs": [],
+  "error": "URLError(TimeoutError('timed out'))"
+ },
+ "Wythe County Public Schools": {
+  "home": "https://www.wythe.k12.va.us/",
+  "pages": [],
+  "docs": []
+ }
+}
