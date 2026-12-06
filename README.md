@@ -25,7 +25,7 @@ of Virginia's 133 counties and independent cities, 7 days out.
 Change a threshold: edit `REGIONS` in `scripts/build_geo.py`, run it, commit.
 Test without internet: `python3 scripts/update_index.py --sample` (made-up storm).
 
-Data: Open-Meteo (CC BY 4.0, non-commercial free tier), National Weather Service,
+Data: Open-Meteo (CC BY 4.0, non-commercial free tier), National Weather Service, NOAA WPC Winter Storm Severity Index (WSSI-P),
 US Census boundaries via us-atlas (ISC licence).
 
 ## Report card

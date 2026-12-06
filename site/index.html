@@ -181,6 +181,7 @@ a{color:#9fd6ff}
           <li>Hourly snowfall, freezing rain and temperature from six computer models through Open-Meteo: American GFS and HRRR, European ECMWF, German ICON and Canadian GEM, plus two AI models, the European AIFS and Google WeatherNext 3.</li>
           <li>WeatherNext 3 reports only total precipitation and temperature, so its snow is estimated from precipitation falling at or near freezing (about 10 inches of snow per inch of water). It cannot see freezing rain.</li>
           <li>The National Weather Service's official snow and ice forecast for each locality, which counts double because forecasters adjust the models.</li>
+          <li>NOAA's <a href="https://www.wpc.ncep.noaa.gov/wwd/wssi/wssi.php">Winter Storm Severity Index</a> (the 7-day probabilistic version from the Weather Prediction Center), which gives the chance of minor, moderate, major or extreme winter storm impacts. It already allows for how unusual snow is in each place and how built-up an area is. It counts double, like the Weather Service forecast, and each impact level is turned into a closing chance (roughly 10% for "winter weather," 35% minor, 75% moderate, 95% major, 100% extreme).</li>
           <li>Each locality's forecast is taken at the middle of the county or city, so large counties with mountains and valleys can differ from it.</li>
         </ul>
         <h3 style="margin-top:16px">How a forecast becomes a number</h3>
@@ -219,7 +220,7 @@ a{color:#9fd6ff}
 
 <footer class="band">
   <div class="wrap">
-    Weather data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) and the <a href="https://www.weather.gov/">National Weather Service</a>. Boundaries: US Census Bureau via us-atlas. Research: Craft et al., <a href="https://facultystaff.richmond.edu/~ecraft/Winter%20Weather%20and%20School%20Cancellation%20in%20Virginia%208.3.17schools.pdf">Winter Weather and School Cancellation in Virginia</a>. Not affiliated with any school division or government agency. Questions, corrections or a closing we missed? <a href="https://forms.gle/FwCDeGUBxfYRnxZP6" target="_blank" rel="noopener">Contact me</a>. Free to use; <a href="https://ko-fi.com/mattwalton" target="_blank" rel="noopener">support this project</a>.
+    Weather data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), the <a href="https://www.weather.gov/">National Weather Service</a> and NOAA's <a href="https://www.wpc.ncep.noaa.gov/wwd/wssi/wssi.php">Weather Prediction Center</a> (Winter Storm Severity Index). Boundaries: US Census Bureau via us-atlas. Research: Craft et al., <a href="https://facultystaff.richmond.edu/~ecraft/Winter%20Weather%20and%20School%20Cancellation%20in%20Virginia%208.3.17schools.pdf">Winter Weather and School Cancellation in Virginia</a>. Not affiliated with any school division or government agency. Questions, corrections or a closing we missed? <a href="https://forms.gle/FwCDeGUBxfYRnxZP6" target="_blank" rel="noopener">Contact me</a>. Free to use; <a href="https://ko-fi.com/mattwalton" target="_blank" rel="noopener">support this project</a>.
   </div>
 </footer>
 
@@ -281,12 +282,16 @@ function renderTable(){
     const rp=report(l.fips,k);if(rp)return `<td><span class="badge st-${esc(rp.status)}" title="${esc(rp.detail||"")}">${esc(SLABEL[rp.status]||rp.status)}</span></td>`;
     return `<td class="${d.weekend||v?.off?"we":""}">${v?`<span class="chip" style="${chipStyle(val(v))}" title="${v.off?"School break. ":""}${esc(words(val(v)))}${v.snow?`, about ${v.snow} in. new snow`:""}${v.ice?`, ${v.ice} in. ice`:""}">${val(v)}</span>`:"–"}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="8" class="empty">No county or city matches “${esc(q)}”.</td></tr>`;
 }
+const WLEV=["winter weather","minor","moderate","major","extreme"];
+function wssiLine(v){if(!v.w)return"";let k=4;while(k>=0&&v.w[k]<20)k--;
+  const t=k<0?(v.w[0]?`under 20% chance of winter storm impacts`:`no winter storm impacts expected`):`${v.w[k]}% chance of ${WLEV[k]} impacts or worse`;
+  return `<div class="r">NOAA Winter Storm Severity Index: ${t}</div>`}
 function tipHTML(l){
   const v=cell(l.fips,day),d=data.days[day];
   return `<h3>${esc(l.name)}</h3><div class="r">${esc(l.region)}</div>
   ${v?`<div class="big">${val(v)}<span style="font-size:16px;font-weight:500"> / 10 ${mode==="delay"?"delay":"closing"}</span></div><div>${d.weekend?"Weekend: no school. ":v.off?"School break: no school. ":""}${esc(words(val(v)))} on ${esc(d.label)}</div>
   <div class="r">${mode==="delay"?`Closing chance ${v.i} / 10`:`Delayed opening chance ${v.d} / 10`}</div>
-  <div class="r">New snow about ${v.snow} in.${v.ice?`, ice ${v.ice} in.`:""} · ${v.agree} of ${v.n} sources near threshold</div>`:`<div class="r">No forecast for this day.</div>`}
+  <div class="r">New snow about ${v.snow} in.${v.ice?`, ice ${v.ice} in.`:""} · ${v.agree} of ${v.n} sources near threshold</div>${wssiLine(v)}`:`<div class="r">No forecast for this day.</div>`}
   ${(()=>{const r=report(l.fips,day);return r?`<div style="margin-top:6px"><span class="badge st-${esc(r.status)}">Reported: ${esc(SLABEL[r.status]||r.status)}</span></div>`:""})()}
   ${l.note?`<div class="r" style="margin-top:4px">${esc(l.note)}</div>`:""}
   <div class="strip">${data.days.map((dd,k)=>{const x=cell(l.fips,k);return `<span style="${x?chipStyle(val(x)):""}${dd.weekend||x?.off?";opacity:.5":""}">${x?val(x):"–"}<i>${esc(dd.dow)}</i></span>`}).join("")}</div>`;

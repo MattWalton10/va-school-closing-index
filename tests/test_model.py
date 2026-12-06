@@ -27,6 +27,22 @@ class Model(unittest.TestCase):
             self.assertLessEqual(x["p"] + x["dp"], 1.0001)
             self.assertTrue(0 <= x["i"] <= 10 and 0 <= x["d"] <= 10)
 
+    def test_wssi_blend(self):
+        sq = [[(0, 0), (2, 0), (2, 2), (0, 2), (0, 0)]]
+        self.assertTrue(u.point_in_rings(1, 1, sq)); self.assertFalse(u.point_in_rings(3, 1, sq))
+        self.assertEqual(u.wssi_chances([0, 0, 0, 0, 0]), (0.0, 0.0))
+        pc, _ = u.wssi_chances([1, 1, 1, 0.5, 0])
+        self.assertGreater(pc, 0.8)
+        now = datetime(2026, 12, 7, 5, 50, tzinfo=u.TZ)
+        start = datetime(2026, 12, 6, 0, tzinfo=u.TZ)
+        src = {"a": series(0.0, 40, start)}            # models: nothing
+        days = [date(2026, 12, 8)]
+        calm = u.score({"t50": 2.0}, src, days, now)[0]
+        stormy = u.score({"t50": 2.0}, src, days, now, None, {"2026-12-08": [1, 1, 0.9, 0.6, 0.1]})[0]
+        self.assertEqual(calm["i"], 0)
+        self.assertGreater(stormy["i"], calm["i"]); self.assertEqual(stormy["n"], 2)
+        self.assertEqual(stormy["w"][1], 100); self.assertEqual(stormy["snow"], 0)
+
     def test_no_data_is_none(self):
         now = datetime(2026, 12, 7, 5, tzinfo=u.TZ)
         self.assertEqual(u.score({"t50": 1}, {}, [date(2026, 12, 7)], now), [None])

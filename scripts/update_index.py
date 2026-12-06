@@ -9,6 +9,9 @@ Sources (all free, no key):
     models, hourly snowfall, rain and temperature.  CC-BY 4.0, non-commercial.
   * National Weather Service gridpoint forecast (api.weather.gov): the official
     forecaster snowfall and ice accumulation grids.
+  * NOAA WPC Probabilistic Winter Storm Severity Index (WSSI-P), days 1-7:
+    the chance of minor, moderate, major or extreme winter storm impacts,
+    which already allows for local climate and how built-up an area is.
 If a source fails, the index is built from the others; if all fail, the last
 good data.json is left in place.
 """
@@ -22,11 +25,17 @@ UA = "va-school-closing-index (github.com project; non-commercial)"
 MODELS = ["gfs_seamless", "ecmwf_ifs025", "ecmwf_aifs025_single", "icon_seamless", "gem_seamless"]
 MODEL_NAMES = {"gfs_seamless": "GFS/HRRR", "ecmwf_ifs025": "ECMWF", "ecmwf_aifs025_single": "ECMWF AIFS (AI)",
                "icon_seamless": "ICON", "gem_seamless": "GEM", "weathernext3": "Google WeatherNext 3 (AI)",
-               "nws": "National Weather Service"}
+               "nws": "National Weather Service", "wssi": "NOAA Winter Storm Severity Index"}
 NWS_WEIGHT = 2.0          # the human-edited NWS forecast counts as two models
 ICE_TO_SNOW = 25.0        # 0.1" of freezing rain treated like 2.5" of snow (guess)
 STEEPNESS = 2.5           # how sharply the chance rises around the threshold
 DAYS = 7
+WSSI_WEIGHT = 2.0         # NOAA's WSSI is forecaster-made too, so it counts as two sources
+# WSSI-P impact levels, lowest first, and our guess at how often Virginia schools
+# close / open late when that is the worst impact (tune with the report card).
+WSSI_LEVELS = ["winter weather", "minor", "moderate", "major", "extreme"]
+WSSI_CLOSE = [0.10, 0.35, 0.75, 0.95, 1.00]
+WSSI_DELAY = [0.30, 0.45, 0.20, 0.05, 0.00]
 DELAY_SHARE = 0.4         # a 2-hour delay is a toss-up at about 40% of the closing amount (guess)
 
 # ---------------------------------------------------------------- helpers --
@@ -200,6 +209,80 @@ def fetch_nws(locs):
     json.dump(cache, open(cache_path, "w"), indent=0)
     return out
 
+
+# ------------------------------------------------------------------- WSSI --
+WSSI_URL = "https://mapservices.weather.noaa.gov/vector/rest/services/outlooks/wpc_wssi_p/MapServer"
+WSSI_LAYERS = [10, 1, 2, 3, 4]      # overall impacts: WWA, minor, moderate, major, extreme
+VA_BOX = "-83.8,36.4,-75.1,39.6"
+
+def wssi_window(day):
+    """WSSI-P 24-hour window that ends 12Z (7 AM EST) on the school morning."""
+    return (day - timedelta(days=1)).strftime("12Z %Y/%m/%d")
+
+def point_in_rings(x, y, rings):
+    inside = False
+    for ring in rings:
+        n = len(ring)
+        for k in range(n):
+            x1, y1 = ring[k]; x2, y2 = ring[k - 1]
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                inside = not inside
+    return inside
+
+def wssi_query(layer, params):
+    from urllib.parse import urlencode
+    params = dict(params, f="json")
+    return get_json(f"{WSSI_URL}/{layer}/query?{urlencode(params)}")
+
+def fetch_wssi(locs, days):
+    """{fips: {date: [P(>=winter weather), P(>=minor), ... P(>=extreme)]}} as 0-1,
+    for the days whose window NOAA has issued."""
+    avail = {a["attributes"]["validstart"] for a in wssi_query(10, {"where": "1=1", "outFields": "validstart",
+             "returnDistinctValues": "true", "returnGeometry": "false"}).get("features", [])}
+    want = {wssi_window(d): d.isoformat() for d in days if wssi_window(d) in avail}
+    if not want:
+        raise RuntimeError("no WSSI-P windows for these days")
+    out = {l["fips"]: {iso: [0.0] * 5 for iso in want.values()} for l in locs}
+    where = "validstart IN (" + ",".join(f"'{w}'" for w in want) + ")"
+    for li, layer in enumerate(WSSI_LAYERS):
+        offset = 0
+        while True:
+            r = wssi_query(layer, {"where": where, "geometry": VA_BOX, "geometryType": "esriGeometryEnvelope",
+                                   "inSR": 4326, "outSR": 4326, "spatialRel": "esriSpatialRelIntersects",
+                                   "outFields": "prob,validstart", "returnGeometry": "true",
+                                   "maxAllowableOffset": 0.01, "resultOffset": offset, "resultRecordCount": 500})
+            if "error" in r:
+                raise RuntimeError(f"WSSI layer {layer}: {r['error']}")
+            feats = r.get("features", [])
+            for ft in feats:
+                a = ft["attributes"]; iso = want.get(a.get("validstart"))
+                rings = (ft.get("geometry") or {}).get("rings")
+                if not iso or not rings or a.get("prob") is None:
+                    continue
+                p = float(a["prob"]) / 100
+                for l in locs:
+                    cur = out[l["fips"]][iso]
+                    if p > cur[li] and point_in_rings(l["lon"], l["lat"], rings):
+                        cur[li] = p
+            if not r.get("exceededTransferLimit") or not feats:
+                break
+            offset += len(feats)
+            time.sleep(1)
+    # exceedance chances can't rise with severity
+    for per in out.values():
+        for probs in per.values():
+            for k in range(3, -1, -1):
+                probs[k] = max(probs[k], probs[k + 1])
+    return out
+
+def wssi_chances(probs):
+    """Closing and delay chance implied by WSSI-P exceedance probabilities."""
+    pc = pd = 0.0
+    for k in range(5):
+        only = probs[k] - (probs[k + 1] if k < 4 else 0.0)
+        pc += only * WSSI_CLOSE[k]; pd += only * WSSI_DELAY[k]
+    return pc, pd
+
 # ------------------------------------------------------------------ model --
 GH = [(-2.0202, 0.0200), (-0.9586, 0.3936), (0.0, 0.9453), (0.9586, 0.3936), (2.0202, 0.0200)]
 GH_NORM = sum(w for _, w in GH)
@@ -255,7 +338,7 @@ def load_calendar():
     path = os.path.join(ROOT, "data", "calendar.json")
     return json.load(open(path)) if os.path.exists(path) else {}
 
-def score(loc, sources, days, now, cal=None):
+def score(loc, sources, days, now, cal=None, wssi=None):
     t50 = loc["t50"]
     t_delay = max(0.3, DELAY_SHARE * t50)
     off_days = set((cal or {}).get("days_off", []))
@@ -278,11 +361,21 @@ def score(loc, sources, days, now, cal=None):
             agree += eff >= 0.5 * t50
         if not wsum:
             out.append(None); continue
+        model_w = wsum
+        w_probs = (wssi or {}).get(day.isoformat())
+        if w_probs is not None:
+            pc, pd = wssi_chances(w_probs)
+            psum += WSSI_WEIGHT * pc; dsum += WSSI_WEIGHT * pd; wsum += WSSI_WEIGHT
+            used += 1
+            agree += w_probs[1] >= 0.5
         p = psum / wsum
         dp = min(dsum / wsum, 1 - p)
-        out.append({"i": round(10 * p), "p": round(p, 3), "d": round(10 * dp), "dp": round(dp, 3),
-                    "off": day.isoformat() in off_days, "snow": round(snow_sum / wsum, 1),
-                    "ice": round(ice_sum / wsum, 2), "n": used, "agree": agree})
+        cell = {"i": round(10 * p), "p": round(p, 3), "d": round(10 * dp), "dp": round(dp, 3),
+                "off": day.isoformat() in off_days, "snow": round(snow_sum / model_w, 1),
+                "ice": round(ice_sum / model_w, 2), "n": used, "agree": agree}
+        if w_probs is not None:
+            cell["w"] = [round(100 * x) for x in w_probs]
+        out.append(cell)
     return out
 
 # ----------------------------------------------------------------- sample --
@@ -322,6 +415,7 @@ def main():
     days = [first + timedelta(days=k) for k in range(DAYS)]
 
     used = []
+    wssi = {}
     if sample:
         merged = sample_sources(locs, now)
         used = ["Sample storm (made up)"]
@@ -345,8 +439,13 @@ def main():
                 merged[f]["nws"] = series
         except Exception as e:
             print("NWS failed:", e, file=sys.stderr)
+        wssi = {}
+        try:
+            wssi = fetch_wssi(locs, days)
+        except Exception as e:
+            print("WSSI failed:", e, file=sys.stderr)
         for key, name in MODEL_NAMES.items():
-            n = sum(1 for f in merged if key in merged[f])
+            n = len(wssi) if key == "wssi" else sum(1 for f in merged if key in merged[f])
             print(f"{name}: {n} of {len(locs)} localities")
             if n:
                 used.append(name if n == len(locs) else f"{name} ({n} of {len(locs)})")
@@ -357,7 +456,8 @@ def main():
     calendar = load_calendar()
     result = {}
     for loc in locs:
-        result[loc["fips"]] = score(loc, merged.get(loc["fips"], {}), days, now, calendar.get(loc["fips"]))
+        result[loc["fips"]] = score(loc, merged.get(loc["fips"], {}), days, now, calendar.get(loc["fips"]),
+                                   wssi.get(loc["fips"]))
 
     hour = now.hour
     label = "6 AM" if hour < 11 else ("2 PM" if hour < 18 else "8 PM")
