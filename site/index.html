@@ -378,9 +378,11 @@ Promise.all([fetch("localities.json").then(r=>r.json()),fetch("data.json",{cache
 }
 </script>
 <script>
-// Public visit count from GoatCounter (no cookies). Hidden if the count can't be loaded.
-fetch("https://mattwalton.goatcounter.com/counter/TOTAL.json").then(r=>r.ok?r.json():null).then(j=>{
-  if(!j||!j.count)return;const v=document.getElementById("views");v.innerHTML=`<b>${String(j.count).replace(/[^0-9,]/g,"")}</b> visits so far`;v.hidden=false}).catch(()=>{});
+// Public visit count: the larger of GoatCounter's public counter (cached up to 4 hours)
+// and views.json (read hourly with Matt's GoatCounter key). Hidden if neither loads.
+const gcGet=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>j?parseInt(String(j.count).replace(/[^0-9]/g,""))||0:0).catch(()=>0);
+Promise.all([gcGet("https://mattwalton.goatcounter.com/counter/TOTAL.json"),gcGet("views.json")]).then(([a,b])=>{
+  const n=Math.max(a,b);if(!n)return;const v=document.getElementById("views");v.innerHTML=`<b>${n.toLocaleString()}</b> visits so far`;v.hidden=false});
 </script>
 <script data-goatcounter="https://mattwalton.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

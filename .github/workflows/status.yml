@@ -40,11 +40,22 @@ jobs:
           python3 scripts/check_status.py $ARGS
       - name: Save what schools did, for the report card
         run: python3 scripts/scorecard.py outcomes || echo "report card skipped"
+      # fresher visit count for the page (only if Matt added the GOATCOUNTER_TOKEN secret)
+      - name: Read visit count
+        env:
+          GC_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          [ -n "$GC_TOKEN" ] || { echo "no GoatCounter key; skipping"; exit 0; }
+          end=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:00:00Z')
+          n=$(curl -sf -m 30 -H "Authorization: Bearer $GC_TOKEN" -H "Content-Type: application/json" \
+            "https://mattwalton.goatcounter.com/api/v0/stats/total?start=2026-12-01T00:00:00Z&end=$end" | jq -r '.total // empty') || true
+          if [ -n "$n" ]; then echo "{\"count\": $n, \"at\": \"$(date -u +%FT%TZ)\"}" > site/views.json; cat site/views.json; else echo "count not read"; fi
       - name: Save status
         run: |
           git config user.name "index-bot"
           git config user.email "index-bot@users.noreply.github.com"
           git add site/status.json data/history site/report.json
+          git add site/views.json 2>/dev/null || true
           git add data/feeds.json 2>/dev/null || true
           git commit -m "Closings check $(TZ=America/New_York date '+%a %b %-d %-I:%M %p')" || echo "no change"
           git pull --rebase --autostash -X theirs && git push
