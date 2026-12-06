@@ -1,19 +1,14 @@
-"""One-off: event lists from autocaldata.com for divisions not covered elsewhere."""
-import json, re, time, urllib.request
+"""One-off: download official calendar PDFs and render page 1-2 as images to read."""
+import json, os, subprocess, time, urllib.request
 UA = "va-school-closing-index calendar check (https://mattwalton10.github.io/va-school-closing-index/)"
-def get(u):
-    r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40)
-    return r.read().decode("utf-8", "replace")
-out = {}
-for s in ["augusta-county-public-schools", "manassas-city-public-schools", "shenandoah-county-public-schools",
-          "wise-county-public-schools", "portsmouth-city-public-schools"]:
+os.makedirs("probe/img", exist_ok=True)
+for k, u in json.load(open("probe/pdf_urls.json")).items():
     try:
-        a = get("https://autocaldata.com/calendars/us/virginia/" + s)
-        j = json.loads(re.search(r'__NEXT_DATA__" type="application/json">(.*?)</script>', a, re.S).group(1))
-        pp = j["props"]["pageProps"]
-        out[s] = {"name": pp["district"]["name"], "synced": pp.get("feedLastSyncedAt"),
-                  "events": [[e["starts_at"], e["ends_at"], e["title"], e["type"]] for e in pp["events"]]}
+        b = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=60).read()
+        if b[:4] != b"%PDF": print(k, "not a pdf", b[:80]); continue
+        open("/tmp/x.pdf", "wb").write(b)
+        subprocess.run(["pdftoppm", "-r", "110", "-png", "-f", "1", "-l", "2", "/tmp/x.pdf", f"probe/img/{k}"], check=True)
+        print(k, "ok")
     except Exception as e:
-        out[s] = {"error": repr(e)}
-    time.sleep(2)
-json.dump(out, open("probe/autocal_events.json", "w"))
+        print(k, "ERR", e)
+    time.sleep(1)
