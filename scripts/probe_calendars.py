@@ -8,13 +8,15 @@ def get(u):
     return r.read(), r.geturl()
 def render(k, b):
     open("/tmp/x.pdf", "wb").write(b)
-    subprocess.run(["pdftoppm", "-r", "100", "-png", "-f", "1", "-l", "2", "/tmp/x.pdf", f"probe/img/{k}"], check=True)
+    subprocess.run(["pdftoppm", "-r", "90", "-png", "-f", "1", "-l", "1", "/tmp/x.pdf", f"probe/img/{k}"], check=True)
 log = {}
 for k, u in json.load(open("probe/pdf_urls.json")).items():
     try:
         b, final = get(u)
         if b[:4] == b"%PDF":
             render(k, b); log[k] = final; print(k, "pdf"); continue
+        if b[:15] == b"BEGIN:VCALENDAR":
+            open(f"probe/img/{k}.ics", "wb").write(b); print(k, "ics"); continue
         doc = b.decode("utf-8", "replace")
         links = []
         for m in re.finditer(r'href="([^"]+)"[^>]*>(.*?)</a>', doc, re.S | re.I):
@@ -42,19 +44,3 @@ for k, u in json.load(open("probe/pdf_urls.json")).items():
         log[k] = "ERR " + repr(e); print(k, "ERR", e)
     time.sleep(1)
 json.dump(log, open("probe/img/log.json", "w"), indent=1)
-
-# raw look at pages that show the calendar in an embedded viewer
-out = {}
-for k, u in {"hopewell": "https://www.hopewell.k12.va.us/206095_3", "charlescity": "https://www.ccps.net/ccps-approved-division-calendar-26",
-             "staunton": "https://www.staunton.k12.va.us/en-US/pages/7319ef72-57be-45b0-84a3-bb90ffa4779e",
-             "buckingham": "https://www.bcpschools.org/o/bcps/page/district-calendar", "grayson": "https://www.grayson.k12.va.us/",
-             "lee": "https://www.lee.k12.va.us/", "craig": "https://www.craig.k12.va.us/", "russell": "https://www.russell.k12.va.us/",
-             "nottoway": "https://www.nottowayschools.org/", "pecps": "https://www.pecps.k12.va.us/"}.items():
-    try:
-        b, f = get(u); d = b.decode("utf-8", "replace")
-        hits = sorted(set(re.findall(r'(?:src|href|data-[a-z-]+)="([^"]*(?:calendar|Calendar|CALENDAR|viewer|\.pdf|drive\.google|aptg\.co|uploaded_file|edl\.io|document)[^"]*)"', d)))
-        out[k] = {"final": f, "hits": hits[:80]}
-    except Exception as e:
-        out[k] = {"error": repr(e)}
-    time.sleep(1)
-json.dump(out, open("probe/img/raw.json", "w"), indent=1)
