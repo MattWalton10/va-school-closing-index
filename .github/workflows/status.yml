@@ -65,3 +65,14 @@ jobs:
         run: sleep 180
       - if: steps.deployment.outcome == 'failure' && steps.retry1.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      # tell Matt by email (a GitHub issue that mentions him) when this run fails
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Site problem: the hourly closings check failed ($(TZ=America/New_York date '+%a %b %-d'))"
+          open=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq '.[].title' | grep -cF "$title" || true)
+          if [ "$open" = "0" ]; then
+            gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="@MattWalton10 The hourly closings check did not finish at $(TZ=America/New_York date '+%-I:%M %p') Eastern. The page keeps showing the last good numbers until the next run. Details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          Nothing needs doing if the next run works; close this issue then. If it keeps failing, ask Claude to look at the run log above."
+          fi
