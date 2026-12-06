@@ -7,10 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          g(){ for t in 1 2 3 4; do r=$(curl -s -m 60 "$1"); echo "$r" | jq -e . >/dev/null 2>&1 && { echo "$r"; return; }; sleep 5; done; echo '{"err":1}'; }
           B=https://mapservices.weather.noaa.gov/vector/rest/services/outlooks
-          for L in wpc_wssi/MapServer/1 wpc_wssi/MapServer/4 wpc_wssi_p/MapServer/1 wpc_wssi_p/MapServer/10 wpc_wssi_p/MapServer/3; do
-            echo "=== $L meta"; curl -s "$B/$L?f=json" | jq -c '{name,type,geometryType,fields:[.fields[]?|.name+":"+.type],description,timeInfo}' | head -c 1500; echo
-            echo "--- $L features (VA box)"; curl -s "$B/$L/query?where=1%3D1&geometry=-83.7,36.5,-75.2,39.5&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json" | jq -c '[.features[]?.attributes]' | head -c 2000; echo
-            echo "--- $L all count"; curl -s "$B/$L/query?where=1%3D1&returnCountOnly=true&f=json"; echo
-          done
-          curl -s "$B/wpc_wssi_p/MapServer?f=json" | jq -c '{description:.serviceDescription, time:.timeInfo}' | head -c 1500; echo
+          echo "=== wssi_p layer1 sample"; g "$B/wpc_wssi_p/MapServer/1/query?where=1%3D1&outFields=prob,component,impact,inittime,fcsthr,validstart,validend&returnGeometry=false&f=json&resultRecordCount=400" | jq -c '[.features[]?.attributes]|group_by(.validstart)|map({v:.[0].validstart,e:.[0].validend,h:.[0].fcsthr,i:.[0].inittime,probs:([.[].prob]|unique)})' | head -c 2500; echo
+          echo "=== wssi_p layer 10 meta"; g "$B/wpc_wssi_p/MapServer/10?f=json" | jq -c '{name,fields:[.fields[]?.name]}'
+          echo "=== wssi_p VA layer1"; g "$B/wpc_wssi_p/MapServer/1/query?where=1%3D1&geometry=-83.7,36.5,-75.2,39.5&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=prob,validstart&returnGeometry=false&f=json" | jq -c '[.features[]?.attributes]' | head -c 800; echo
+          echo "=== wssi day1 any"; g "$B/wpc_wssi/MapServer/1/query?where=1%3D1&outFields=product,valid_time,component,impact,issue_time,start_time,end_time&returnGeometry=false&f=json" | jq -c '[.features[]?.attributes]' | head -c 1500; echo
+          for d in wwd/wssi/gis/shp/ wwd/wssi/gis/prob_wssi/shp/ wwd/wssi/gis/kml/; do echo "=== $d"; curl -s -m 60 "https://www.wpc.ncep.noaa.gov/$d" | grep -o 'href="[^"]*"' | head -40 | tr '\n' ' '; echo; done
+          curl -s https://www.wpc.ncep.noaa.gov/robots.txt | head -20
+          curl -s https://mapservices.weather.noaa.gov/robots.txt | head -10
