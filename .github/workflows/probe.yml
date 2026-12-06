@@ -1,0 +1,17 @@
+name: probe calendars
+on:
+  push:
+    branches: [cal-pdf]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y poppler-utils >/dev/null
+      - run: python3 scripts/probe_calendars.py
+      - run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git add probe && git commit -m "probe results" && git push
