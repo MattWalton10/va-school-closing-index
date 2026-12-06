@@ -9,3 +9,7 @@ Run once a year, in GitHub Actions (the pages are public; robots.txt allows them
 
 The paths at the top of the last two scripts point at local copies of the downloaded files; adjust them before reuse.
 Henrico's result matched its official calendar exactly. Divisions with no calendar on either site are listed on the page as "not yet".
+
+`read_by_hand.json` holds divisions not on those sites, read from each division's own calendar
+(PDF rendered to an image and checked by eye) or from AutoCal's school-level event lists (a date counts
+when most of the division's schools list it). Merge it into data/calendar.json after rebuilding.
