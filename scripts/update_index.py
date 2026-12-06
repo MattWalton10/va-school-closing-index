@@ -366,7 +366,7 @@ def main():
         "run": label,
         "sample": sample,
         "sources": used,
-        "calendars": sorted(calendar),
+        "calendars": sorted(f for f, c in calendar.items() if not c.get("typical")),
         "days": [{"date": d.isoformat(), "dow": d.strftime("%a"), "label": d.strftime("%a %b %-d"),
                   "weekend": d.weekday() >= 5} for d in days],
         "index": result,
