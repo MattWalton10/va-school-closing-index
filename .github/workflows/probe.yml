@@ -6,5 +6,11 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          for p in TOTAL %2F %2Fva-school-closing-index%2F; do echo "== $p"; curl -s -i -H "Origin: https://mattwalton10.github.io" "https://mattwalton.goatcounter.com/counter/$p.json" | head -20; echo; done
+      - env:
+          T: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          echo "token length: ${#T}"
+          end=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:00:00Z')
+          for q in "stats/total?start=2026-12-01T00:00:00Z&end=$end" "stats/total" "me"; do
+            echo "== $q"; curl -s -w '\nHTTP %{http_code}\n' -H "Authorization: Bearer $T" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/$q" | head -c 600; echo
+          done
