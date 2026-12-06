@@ -15,9 +15,18 @@
 <meta property="og:image:alt" content="Virginia School Closing Index: a map of Virginia and the 0 to 10 closing scale">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://mattwalton10.github.io/va-school-closing-index/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1433">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VA Closings">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+.install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px}.install[hidden]{display:none}.install button{font:700 15px "Red Hat Text",sans-serif;border:0;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}.install .go{background:var(--accent);color:var(--bg)}.install .x{background:transparent;color:var(--mute);margin-left:auto;padding:8px}
 /* VOICE: a forecast desk's winter board: plain, quick to read, honest about odds.
    IDEA: a weather-service outlook map, each locality painted by its closing chance.
    PICTURE: the Virginia map itself, every county and city coloured for the chosen day.
@@ -131,6 +140,7 @@ a{color:#9fd6ff}
     <div class="summary" id="summary" hidden></div>
     <div class="meta" id="meta">Loading the latest forecast…</div>
     <div class="views" id="views" hidden></div>
+    <div class="install" id="install" hidden><span id="installtxt"></span><button class="go" id="installgo" hidden>Add to home screen</button><button class="x" id="installx" aria-label="Hide this tip">✕</button></div>
     <div class="sample" id="sample">Sample data: this preview shows a made-up storm to test the page. It is not a forecast.</div>
   </div>
 </header>
@@ -388,6 +398,21 @@ Promise.all([fetch("localities.json").then(r=>r.json()),fetch("data.json",{cache
 const gcGet=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>j?parseInt(String(j.count).replace(/[^0-9]/g,""))||0:0).catch(()=>0);
 Promise.all([gcGet("https://mattwalton.goatcounter.com/counter/TOTAL.json"),gcGet("views.json")]).then(([a,b])=>{
   const n=Math.max(a,b);if(!n)return;const v=document.getElementById("views");v.innerHTML=`<b>${n.toLocaleString()}</b> visits so far`;v.hidden=false});
+</script>
+<script>
+// Home-screen app: offline copy of the last numbers, plus an "add to home screen" tip on phones.
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+(()=>{const box=document.getElementById("install"),txt=document.getElementById("installtxt"),go=document.getElementById("installgo");
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  let hide=false;try{hide=localStorage.getItem("installHidden")==="1"}catch(e){}
+  if(standalone||hide)return;
+  document.getElementById("installx").onclick=()=>{box.hidden=true;try{localStorage.setItem("installHidden","1")}catch(e){}};
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios){txt.innerHTML="<b>Get it on your phone:</b> tap the Share button <span aria-hidden=true>(&#x2191;)</span>, then <b>Add to Home Screen</b>.";box.hidden=false}
+  let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;txt.innerHTML="<b>Get it on your phone</b> as an app icon.";go.hidden=false;box.hidden=false});
+  go.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;box.hidden=true};
+  addEventListener("appinstalled",()=>{box.hidden=true});
+})();
 </script>
 <script data-goatcounter="https://mattwalton.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
