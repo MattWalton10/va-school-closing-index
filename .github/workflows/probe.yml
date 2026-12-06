@@ -6,12 +6,11 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          T: ${{ secrets.GOATCOUNTER_TOKEN }}
-        run: |
-          end=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:00:00Z')
-          curl -s "https://mattwalton.goatcounter.com/api/v0/stats/total?start=2026-12-01T00:00:00Z&end=$end" -H "Authorization: Bearer $T" -H "Content-Type: application/json" > t.json
-          jq -c '{total,total_utc,days:[.stats[]|{day,daily}]}' t.json
-          echo "== with -sf"; n=$(curl -sf -m 30 -H "Authorization: Bearer $T" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/stats/total?start=2026-12-01T00:00:00Z&end=$end" | jq -r '.total // empty'); echo "rc=$? n=$n"
-          curl -s -H "Authorization: Bearer $T" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/stats/hits?start=2026-12-01T00:00:00Z&end=$end&limit=20" | jq -c '[.hits[]?|{path,count}]' | head -c 800; echo
-          curl -s "https://mattwalton.goatcounter.com/counter/TOTAL.json"; echo
+      - run: |
+          B=https://mapservices.weather.noaa.gov/vector/rest/services/outlooks
+          for L in wpc_wssi/MapServer/1 wpc_wssi/MapServer/4 wpc_wssi_p/MapServer/1 wpc_wssi_p/MapServer/10 wpc_wssi_p/MapServer/3; do
+            echo "=== $L meta"; curl -s "$B/$L?f=json" | jq -c '{name,type,geometryType,fields:[.fields[]?|.name+":"+.type],description,timeInfo}' | head -c 1500; echo
+            echo "--- $L features (VA box)"; curl -s "$B/$L/query?where=1%3D1&geometry=-83.7,36.5,-75.2,39.5&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json" | jq -c '[.features[]?.attributes]' | head -c 2000; echo
+            echo "--- $L all count"; curl -s "$B/$L/query?where=1%3D1&returnCountOnly=true&f=json"; echo
+          done
+          curl -s "$B/wpc_wssi_p/MapServer?f=json" | jq -c '{description:.serviceDescription, time:.timeInfo}' | head -c 1500; echo
