@@ -413,8 +413,8 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
   if(standalone||hide)return;
   document.getElementById("installx").onclick=()=>{box.hidden=true;try{localStorage.setItem("installHidden","1")}catch(e){}};
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(ios){txt.innerHTML="<b>Get it on your phone:</b> tap the Share button <span aria-hidden=true>(&#x2191;)</span>, then <b>Add to Home Screen</b>.";box.hidden=false}
-  let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;txt.innerHTML="<b>Get it on your phone</b> as an app icon.";go.hidden=false;box.hidden=false});
+  if(ios){txt.innerHTML="<b>Put it on your phone like an app.</b> On a snowy morning it is one tap away, opens full screen, and still shows the latest numbers it loaded if your signal drops. It is free, needs no app store, and takes 10 seconds. In Safari, tap the Share button <span aria-hidden=true>(&#x2191;)</span>, then <b>Add to Home Screen</b>.";box.hidden=false}
+  let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;txt.innerHTML="<b>Put it on your phone like an app.</b> On a snowy morning it is one tap away, opens full screen, and still shows the latest numbers it loaded if your signal drops. It is free, needs no app store, and takes 10 seconds. Tap the button to add it.";go.hidden=false;box.hidden=false});
   go.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;box.hidden=true};
   addEventListener("appinstalled",()=>{box.hidden=true;gc("app-install-android","Installed from the Android prompt")});
 })();
