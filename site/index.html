@@ -404,6 +404,11 @@ Promise.all([gcGet("https://mattwalton.goatcounter.com/counter/TOTAL.json"),gcGe
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 (()=>{const box=document.getElementById("install"),txt=document.getElementById("installtxt"),go=document.getElementById("installgo");
   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  // Count home-screen use in GoatCounter as events (no personal data): first open of the
+  // installed app on a device, every open from the home screen, and Android installs.
+  const gc=(path,title)=>{let n=0;const t=setInterval(()=>{if(window.goatcounter&&goatcounter.count){clearInterval(t);goatcounter.count({path,title,event:true})}else if(++n>40)clearInterval(t)},250)};
+  if(standalone){let first=false;try{first=!localStorage.getItem("appSeen");localStorage.setItem("appSeen","1")}catch(e){}
+    if(first)gc("app-installed","New home-screen app user");gc("app-open","Opened from home screen")}
   let hide=false;try{hide=localStorage.getItem("installHidden")==="1"}catch(e){}
   if(standalone||hide)return;
   document.getElementById("installx").onclick=()=>{box.hidden=true;try{localStorage.setItem("installHidden","1")}catch(e){}};
@@ -411,7 +416,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
   if(ios){txt.innerHTML="<b>Get it on your phone:</b> tap the Share button <span aria-hidden=true>(&#x2191;)</span>, then <b>Add to Home Screen</b>.";box.hidden=false}
   let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;txt.innerHTML="<b>Get it on your phone</b> as an app icon.";go.hidden=false;box.hidden=false});
   go.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;box.hidden=true};
-  addEventListener("appinstalled",()=>{box.hidden=true});
+  addEventListener("appinstalled",()=>{box.hidden=true;gc("app-install-android","Installed from the Android prompt")});
 })();
 </script>
 <script data-goatcounter="https://mattwalton.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
