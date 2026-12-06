@@ -6,19 +6,12 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: |
-          cd wt && python3 - <<'PY'
-          import json, time
-          from datetime import datetime, timedelta
-          import update_index as u
-          locs = json.load(open("localities.json"))["localities"]
-          now = datetime.now(u.TZ); first = now.date() + timedelta(days=1)
-          days = [first + timedelta(days=k) for k in range(7)]
-          t = time.time(); w = u.fetch_wssi(locs, days); print("secs", round(time.time() - t))
-          print("days", sorted(next(iter(w.values())).keys()))
-          for iso in sorted(next(iter(w.values())).keys()):
-              hit = [(l["name"], w[l["fips"]][iso]) for l in locs if w[l["fips"]][iso][0] > 0]
-              print(iso, len(hit), "localities with any chance;", hit[:4])
-              print("   max", max((w[l["fips"]][iso] for l in locs), key=lambda p: p[1]))
-          PY
+      - env:
+          T: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          end=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:00:00Z')
+          H="Authorization: Bearer $T"
+          echo "== hits"; curl -s -H "$H" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/stats/hits?start=2026-12-06T00:00:00Z&end=$end&limit=50" | jq -c '[.hits[]?|{path,event,count}]'
+          echo "== paths"; curl -s -H "$H" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/paths?limit=50" | jq -c '[.paths[]?|{path,event}]'
+          echo "== live page has tracking"; curl -s https://mattwalton10.github.io/va-school-closing-index/ | grep -o 'gc("app-[a-z-]*"' | sort -u
+          curl -s -o /dev/null -w "sw %{http_code}\n" https://mattwalton10.github.io/va-school-closing-index/sw.js
