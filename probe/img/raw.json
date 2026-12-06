@@ -1,0 +1,102 @@
+{
+ "hopewell": {
+  "final": "https://www.hopewell.k12.va.us/206095_3",
+  "hits": [
+   "/balanced-calendar-2",
+   "/balanced-calendar-home",
+   "/calendar",
+   "/dist/assets/documentTracking-D0cSWl7z.js",
+   "/js/components/documents/main.js?v=20261204153032",
+   "document",
+   "stack_document"
+  ]
+ },
+ "charlescity": {
+  "final": "https://www.ccps.net/ccps-approved-division-calendar-26",
+  "hits": [
+   "/assessment-calendar-25-26",
+   "/ccps-approved-division-calendar-25",
+   "/ccps-approved-division-calendar-26",
+   "/ccps-approved-division-calendar-27",
+   "/dist/assets/documentTracking-D0cSWl7z.js",
+   "/division-calendars",
+   "/documents",
+   "/js/components/documents/main.js?v=20261204153032",
+   "document",
+   "https://ccps.net/ccps-approved-division-calendar-26",
+   "stack_document"
+  ]
+ },
+ "staunton": {
+  "final": "https://staunton.k12.va.us/en-US/calendar",
+  "hits": []
+ },
+ "buckingham": {
+  "final": "https://www.bcpschools.org/o/bcps/page/district-calendar",
+  "hits": [
+   "/o/bcps/page/district-calendar",
+   "/page/district-calendar",
+   "crumb-District Calendar",
+   "https://www.bcpschools.org/page/district-calendar/"
+  ]
+ },
+ "grayson": {
+  "final": "https://www.grayson.k12.va.us/",
+  "hits": [
+   "https://aptg.co/XyR2Fp",
+   "https://aptg.co/kkcTJf"
+  ]
+ },
+ "lee": {
+  "final": "https://www.lee.k12.va.us/en-US",
+  "hits": [
+   "https://docs.google.com/document/d/e/2PACX-1vRykh93TZ1wgOLHHa4MBRDQ4O2pqlvo3LYwe_Vjk93OWI9GbhMMWl-5-Gq0aehxiNdnlaso2idyljiv/pub",
+   "https://drive.google.com/file/d/11MIJrJo3-p7dORwMTak7PfmtQPxQNLwE/view?usp=drive_link",
+   "https://drive.google.com/file/d/11hH2cxhaXpSifeh1XJrAugiyG-oMUJN5/view?usp=drive_link",
+   "https://drive.google.com/file/d/19YoFt95xYZ4ghG8Sv4wBuOy1mULpG_hP/view?usp=drive_link",
+   "https://drive.google.com/file/d/1EXvIo6wGPgCo7CUP-g6nBGB5XD7mmus-/view?usp=drive_link",
+   "https://drive.google.com/file/d/1bOfprHfdOVt_2iGSMzM3yqz7fXIiAPFv/view?usp=drive_link",
+   "https://drive.google.com/file/d/1lK0IwYCNKnYDQX8RtStFd9pwuT6znmv9/view?usp=drive_link",
+   "https://drive.google.com/file/d/1t5rqysA3OwWTnojQVoZKiHTC7BugdkND/view?usp=drive_link"
+  ]
+ },
+ "craig": {
+  "final": "https://www.craig.k12.va.us/",
+  "hits": []
+ },
+ "russell": {
+  "final": "https://www.russell.k12.va.us/",
+  "hits": [
+   "https://aptg.co/V1-Ntd",
+   "https://aptg.co/pMR2rK",
+   "https://calendar.google.com/calendar/u/0/embed?src=russell.k12.va.us_jkbu34dg95smps6m3n7pfho7io@group.calendar.google.com",
+   "https://docs.google.com/document/d/1Oj3e4-dmS_kELaiveG0Uw-Pv3x3XxNFRXL7gshUirOI/edit?usp=sharing",
+   "https://drive.google.com/drive/folders/0B2kQH4Yy7BaxX3pqd1QyM2RRMDA?usp=sharing",
+   "https://drive.google.com/drive/folders/1QH2JIxA99IepJGXA8_vTVCiNiVrF-C__?usp=sharing",
+   "https://drive.google.com/file/d/11B6QxIvA4tqXOvmmJu2BnVbgS-Bt_Hd4/view?usp=sharing",
+   "https://drive.google.com/file/d/1C0xnwlMJBeMSnTAUj-OJ1KilEeCJJP1j/view?usp=sharing",
+   "https://drive.google.com/file/d/1IlVp1DtaqjmqVRs8pBV_AGo22Czc26as/view",
+   "https://drive.google.com/file/d/1ON7sOknAHcoN7PzTztjXSNkM-m9oTsC4/view?usp=sharing",
+   "https://drive.google.com/file/d/1e0C-pFYrRwxxByBvH6DmWFhvKYWg-_8P/view?usp=sharing",
+   "https://drive.google.com/file/d/1gcKrkzPweA2qLGHFvdGmlKuydhXUijHv/view?usp=drive_link",
+   "https://drive.google.com/file/d/1mEAwy4gz2u0APxbPlfwZ8IDz0VLb7opq/view?usp=sharing",
+   "https://drive.google.com/file/d/1z77ZO9z8IsvPVVY9T4106FA1IqwjmpcY/view?usp=sharing"
+  ]
+ },
+ "nottoway": {
+  "final": "https://www.nottowayschools.org/",
+  "hits": [
+   "https://aptg.co/17xNCH",
+   "https://aptg.co/D96rJV",
+   "https://aptg.co/dzrvGb",
+   "https://aptg.co/m25vQt",
+   "https://aptg.co/m9Z_J5",
+   "https://aptg.co/s6lz-q",
+   "https://drive.google.com/drive/folders/1CORAfU_nmiDxb6fgh5XuDmkkl4EbcMsn"
+  ]
+ },
+ "pecps": {
+  "final": "https://www.pecps.k12.va.us/",
+  "hits": []
+ }
+}
