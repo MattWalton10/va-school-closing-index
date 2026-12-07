@@ -53,12 +53,15 @@ jobs:
       - if: steps.slot.outputs.skip != 'true'
         name: Save this forecast for the report card
         run: python3 scripts/scorecard.py forecast || echo "report card skipped"
+      - name: Save the trend for each day
+        if: steps.slot.outputs.skip != 'true'
+        run: python3 scripts/trend.py update || echo "trend skipped"
       - if: steps.slot.outputs.skip != 'true'
         name: Save data (keeps a forecast history for checking against real closures)
         run: |
           git config user.name "index-bot"
           git config user.email "index-bot@users.noreply.github.com"
-          git add site/data.json data/nws_points.json data/history site/report.json
+          git add site/data.json data/nws_points.json data/history site/report.json site/trend.json
           git commit -m "Update index $(TZ=America/New_York date '+%a %b %-d %-I:%M %p')" || echo "no change"
           git pull --rebase --autostash -X theirs && git push
       - if: steps.slot.outputs.skip != 'true'
