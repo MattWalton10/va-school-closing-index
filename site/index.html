@@ -463,7 +463,7 @@ const gcGet=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>j
 Promise.all([gcGet("https://mattwalton.goatcounter.com/counter/TOTAL.json"),gcGet("views.json")]).then(([a,b])=>{
   const best=b.n>=a.n?b:a;if(!best.n)return;const v=document.getElementById("views");
   const at=best.at?new Date(best.at).toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"2-digit"}):"";
-  v.innerHTML=`<b>${best.n.toLocaleString()}</b> visits so far`+(at?` <span style="opacity:.75">· count updated ${at} ET (refreshes hourly)</span>`:"");v.hidden=false});
+  v.innerHTML=`<b>${best.n.toLocaleString()}</b> visits so far`+(at?` <span style="opacity:.75">· count updated ${at} ET (refreshes about every hour)</span>`:"");v.hidden=false});
 </script>
 <script>
 // Home-screen app: offline copy of the last numbers, plus an "add to home screen" tip on phones.

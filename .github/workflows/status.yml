@@ -47,9 +47,9 @@ jobs:
         run: |
           [ -n "$GC_TOKEN" ] || { echo "no GoatCounter key; skipping"; exit 0; }
           end=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:00:00Z')
-          n=$(curl -sf -m 30 -H "Authorization: Bearer $GC_TOKEN" -H "Content-Type: application/json" \
+          n=$(curl -sf -m 30 --retry 4 --retry-delay 10 --retry-all-errors -H "Authorization: Bearer $GC_TOKEN" -H "Content-Type: application/json" \
             "https://mattwalton.goatcounter.com/api/v0/stats/total?start=2026-12-01T00:00:00Z&end=$end" | jq -r 'if .total then .total - (.total_events // 0) else empty end') || true
-          if [ -n "$n" ]; then echo "{\"count\": $n, \"at\": \"$(date -u +%FT%TZ)\"}" > site/views.json; cat site/views.json; else echo "count not read"; fi
+          if [ -n "$n" ]; then echo "{\"count\": $n, \"at\": \"$(date -u +%FT%TZ)\"}" > site/views.json; cat site/views.json; else echo "count not read"; curl -s -o /dev/null -w "GoatCounter answered HTTP %{http_code}\n" -H "Authorization: Bearer $GC_TOKEN" "https://mattwalton.goatcounter.com/api/v0/stats/total" || true; fi
       - name: Save status
         run: |
           git config user.name "index-bot"
