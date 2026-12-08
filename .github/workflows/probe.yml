@@ -6,12 +6,15 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          T: ${{ secrets.GOATCOUNTER_TOKEN }}
-        run: |
-          end=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:00:00Z')
-          H="Authorization: Bearer $T"
-          echo "== hits"; curl -s -H "$H" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/stats/hits?start=2026-12-06T00:00:00Z&end=$end&limit=50" | jq -c '[.hits[]?|{path,event,count}]'
-          echo "== paths"; curl -s -H "$H" -H "Content-Type: application/json" "https://mattwalton.goatcounter.com/api/v0/paths?limit=50" | jq -c '[.paths[]?|{path,event}]'
-          echo "== live page has tracking"; curl -s https://mattwalton10.github.io/va-school-closing-index/ | grep -o 'gc("app-[a-z-]*"' | sort -u
-          curl -s -o /dev/null -w "sw %{http_code}\n" https://mattwalton10.github.io/va-school-closing-index/sw.js
+      - run: |
+          UA="va-school-closing-index (github.com project; non-commercial)"
+          echo "== robots"; curl -s -A "$UA" https://educounty.net/robots.txt | head -40
+          echo "== page"; curl -s -A "$UA" -L https://educounty.net/calendars/virginia/alleghany-highlands-public-schools-va/ -o p.html -w "%{http_code} %{size_download}\n"
+          python3 - <<'PY'
+          import re,html
+          s=open("p.html",encoding="utf-8",errors="ignore").read()
+          t=re.sub(r"<script.*?</script>|<style.*?</style>","",s,flags=re.S)
+          t=html.unescape(re.sub(r"<[^>]+>","\n",t))
+          lines=[l.strip() for l in t.splitlines() if l.strip()]
+          print("\n".join(lines[:400])[:9000])
+          PY
