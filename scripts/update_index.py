@@ -184,7 +184,7 @@ def fetch_ecmwf_ens(locs):
                 runs.append(series)
             if runs:
                 out[loc["fips"]] = runs
-        time.sleep(20)   # each request is heavy (51 runs); stay under the per-minute limit
+        time.sleep(12)   # each request is heavy (51 runs); stay under the per-minute limit
     return out
 
 # -------------------------------------------------------------------- NWS --
