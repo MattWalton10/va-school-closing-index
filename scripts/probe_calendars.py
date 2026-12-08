@@ -27,6 +27,8 @@ def render(k, b):
 log = {}
 for k, u in json.load(open("probe/pdf_urls.json")).items():
     if isinstance(u, dict): PAGES[k] = tuple(u["pages"]); u = u["url"]
+    m0 = re.search(r"drive\.google\.com/file/d/([^/]+)", u)
+    if m0: u = "https://drive.google.com/uc?export=download&id=" + m0.group(1)
     try:
         b, final = get(u)
         if b[:4] == b"%PDF":
@@ -34,6 +36,7 @@ for k, u in json.load(open("probe/pdf_urls.json")).items():
         if b[:15] == b"BEGIN:VCALENDAR":
             open(f"probe/img/{k}.ics", "wb").write(b); print(k, "ics"); continue
         doc = b.decode("utf-8", "replace")
+        open(f"probe/img/{k}.html","w").write(doc)
         open(f"probe/img/{k}.page.txt","w").write(re.sub(r"\s+"," ",re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>"," ",doc,flags=re.S)))
         links = []
         for m in re.finditer(r'href="([^"]+)"[^>]*>(.*?)</a>', doc, re.S | re.I):
