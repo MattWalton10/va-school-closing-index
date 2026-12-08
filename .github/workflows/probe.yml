@@ -8,8 +8,8 @@ jobs:
     steps:
       - run: |
           UA="va-school-closing-index (github.com project; non-commercial)"
-          echo "== robots"; curl -s -A "$UA" https://educounty.net/robots.txt | head -40
-          echo "== page"; curl -s -A "$UA" -L https://educounty.net/calendars/virginia/alleghany-highlands-public-schools-va/ -o p.html -w "%{http_code} %{size_download}\n"
+          echo "== robots"; curl -s -m 30 -A "$UA" https://www.educounty.net/robots.txt -w "\nHTTP %{http_code}\n" | head -40
+          echo "== page"; curl -s -A "$UA" -L https://www.educounty.net/calendars/virginia/alleghany-highlands-public-schools-va/ -o p.html -w "%{http_code} %{size_download}\n"
           python3 - <<'PY'
           import re,html
           s=open("p.html",encoding="utf-8",errors="ignore").read()
