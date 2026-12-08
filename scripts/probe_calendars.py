@@ -8,7 +8,8 @@ def get(u):
     return r.read(), r.geturl()
 def render(k, b):
     open("/tmp/x.pdf", "wb").write(b)
-    subprocess.run(["pdftoppm", "-r", "90", "-png", "-f", "1", "-l", "1", "/tmp/x.pdf", f"probe/img/{k}"], check=True)
+    subprocess.run(["pdftoppm", "-r", "130", "-png", "-f", "1", "-l", "2", "/tmp/x.pdf", f"probe/img/{k}"], check=True)
+    subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", f"probe/img/{k}.txt"])
 log = {}
 for k, u in json.load(open("probe/pdf_urls.json")).items():
     try:
