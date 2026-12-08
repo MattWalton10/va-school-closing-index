@@ -1,60 +1,131 @@
 {
- "madison": "ERR URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1081)'))",
- "madison_bb": "ERR <HTTPError 400: 'Bad Request'>",
- "nottoway_bb1": "ERR <HTTPError 400: 'Bad Request'>",
- "nottoway_bb2": "ERR <HTTPError 400: 'Bad Request'>",
- "buckingham_fh": {
-  "page": "https://farmvilleherald.com/2025/02/buckingham-school-board-sets-next-years-district-calendar/",
-  "links": []
- },
- "princeedward_fh": {
-  "page": "https://farmvilleherald.com/2025/03/prince-edward-school-board-chooses-next-years-district-calendar/",
-  "links": []
- },
- "bristol_a": "ERR <HTTPError 404: 'Not Found'>",
- "hopewell_a1": "ERR <HTTPError 404: 'Not Found'>",
- "hopewell_a2": "ERR <HTTPError 404: 'Not Found'>",
- "lexington_a": {
-  "page": "https://www.lexcs.org/article/3036833",
-  "links": []
- },
- "lexington_p": {
-  "page": "https://www.lexcs.org/page/back-to-school-information-center",
-  "links": []
- },
- "fallschurch_a": "ERR <HTTPError 404: 'Not Found'>",
- "richmondco": "ERR <HTTPError 403: 'Forbidden'>",
- "wise_staff": {
-  "page": "https://www.wisek12.org/page/for-staff",
-  "links": []
- },
- "wise_news": {
-  "page": "https://www.wisek12.org/o/cms/news/",
-  "links": []
+ "nottoway_hb": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/3684/Ncps/3b6f4eb8-5c80-45c1-b8e8-3c1f4bff7502/26-27-Handbook.pdf?disposition=inline",
+ "_arts": {
+  "craig_news": [],
+  "wise_news": [],
+  "pe_news2": [
+   "https://fonts.googleapis.com"
+  ],
+  "buckingham": [],
+  "charlescity": [
+   "https://www.ccps.net/ccps-approved-division-calendar-26",
+   "https://www.ccps.net/ccps-approved-division-calendar-26"
+  ],
+  "grayson": [],
+  "kingwilliam": [],
+  "lee": [],
+  "mathews": [],
+  "northampton": [],
+  "princeedward": [
+   "https://fonts.googleapis.com"
+  ],
+  "surry": [],
+  "bristol": [],
+  "fallschurch": [],
+  "hopewell": [
+   "https://www.hopewell.k12.va.us/206095_3",
+   "https://www.hopewell.k12.va.us/206096_3",
+   "https://www.hopewell.k12.va.us/206097_3",
+   "https://www.hopewell.k12.va.us/206095_3",
+   "https://www.hopewell.k12.va.us/206096_3",
+   "https://www.hopewell.k12.va.us/206097_3"
+  ],
+  "staunton": []
  },
  "craig_news": {
   "page": "https://www.craig.k12.va.us/news",
   "links": []
  },
- "nottoway_news": {
-  "page": "https://www.nottowayschools.org/news/",
-  "links": [
-   "https://aptg.co/D96rJV",
-   "https://aptg.co/m9Z_J5",
-   "https://www.usda.gov/sites/default/files/documents/USDA-OASCR%20P-Complaint-Form-0508-0002-508-11-28-17Fax2Mail.pdf"
-  ]
- },
- "princeedward_news": {
-  "page": "https://www.pecps.k12.va.us/news/",
+ "wise_news": {
+  "page": "https://www.wisek12.org/news/",
   "links": []
  },
- "kingwilliam_news": {
-  "page": "https://kwhs.kwcps.k12.va.us/news/",
+ "pe_news2": {
+  "page": "https://www.pecps.k12.va.us/news?page_no=2",
   "links": [
-   "https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/4514/KWHS/4855732/Grade_10_PSAT_Letter_2024-2025.docx.pdf",
-   "https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/4514/KWHS/4855733/Grade_11_PSAT_2024-2025_Letter.docx.pdf",
-   "https://drive.google.com/file/d/15HiXDfv8AE1EboLY8-PyIHvAlrFGkIjQ/view?usp=sharing",
-   "https://drive.google.com/file/d/1CHN1dl1VoUzZBVVDoQk05wYnL9_Euw_D/view?usp=sharing"
+   "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/3775/Pecps/0728fe7e-901a-41bd-a8e9-1caece7e9c79/PECES---Supply-List-2026.pdf",
+   "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/3775/Pecps/392bf387-2467-45dc-8acd-a43c2f407ed3/PEC-Middle-School-Supply-List-2026.pdf",
+   "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/3775/Pecps/a140b75f-fc82-4e35-ac66-e765ef2f63f9/PEC-High-School-Supply-List--2026-2027--0327--%282%29.pdf"
   ]
+ },
+ "alleghany": "ERR Exception('robots.txt disallows')",
+ "brunswick": "ERR Exception('robots.txt disallows')",
+ "buckingham": {
+  "page": "https://www.bcpschools.org/",
+  "links": []
+ },
+ "charlescity": {
+  "page": "https://www.ccps.net/",
+  "links": []
+ },
+ "floyd": "ERR Exception('robots.txt disallows')",
+ "giles": "ERR Exception('robots.txt disallows')",
+ "goochland": "ERR URLError(TimeoutError('timed out'))",
+ "goochland_b": "ERR URLError(TimeoutError('timed out'))",
+ "grayson": {
+  "page": "https://www.grayson.k12.va.us/",
+  "links": []
+ },
+ "greene": "ERR Exception('robots.txt disallows')",
+ "greensville": "ERR Exception('robots.txt disallows')",
+ "kingwilliam": {
+  "page": "https://www.kwcps.k12.va.us/",
+  "links": [
+   "https://drive.google.com/file/d/1Y0do8498C-NNYvqc6M5QcvaV0a5leCj9/view?usp=sharing",
+   "https://drive.google.com/file/d/1oghzh19sBovw-W-8bJDNXz6RpAdmp7yc/view?usp=drive_link"
+  ]
+ },
+ "lee": {
+  "page": "https://www.lee.k12.va.us/en-US",
+  "links": []
+ },
+ "madison": "ERR Exception('robots.txt disallows')",
+ "mathews": {
+  "page": "https://www.mathews.k12.va.us/en-US",
+  "links": [
+   "https://drive.google.com/file/d/11_6jPVGSf00ta4dU6ohOdAmiiskLsJEF/view?usp=drive_link",
+   "https://drive.google.com/file/d/1LZNmYVCHrBjz__cgv-UEqfTc736Ad5EN/view?usp=drive_link"
+  ]
+ },
+ "mathews_b": "ERR URLError(gaierror(-2, 'Name or service not known'))",
+ "northampton": {
+  "page": "https://www.ncpsk12.com/",
+  "links": [
+   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1145800/SOL_AT-A-GLANCE_2019-2020.pdf",
+   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2553981/2022-VSBA-DELEGATE-ASSEMBLY-HANDBOOK13007.pdf",
+   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2820936/Transcript_Request_Form__1_.pdf",
+   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2821003/Prohibition_Against_Harassment_and_Retaliation.pdf",
+   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2821077/Spanish_Copy_of_SCHOOL_PARENT_AND_FAMILY_ENGAGEMENT_POLICY_2022-2023.pdf",
+   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2821078/SCHOOL_PARENT_AND_FAMILY_ENGAGEMENT_POLICY_2022-2023.pdf"
+  ]
+ },
+ "princeedward": {
+  "page": "https://www.pecps.k12.va.us/",
+  "links": []
+ },
+ "surry": {
+  "page": "https://www.surryschools.net/",
+  "links": []
+ },
+ "bristol": {
+  "page": "https://www.bvps.org/",
+  "links": []
+ },
+ "fallschurch": {
+  "page": "https://www.fccps.org/",
+  "links": []
+ },
+ "franklincity": "ERR Exception('robots.txt disallows')",
+ "galax": "ERR URLError(gaierror(-2, 'Name or service not known'))",
+ "galax_b": "ERR URLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.gcps.k12.va.us'. (_ssl.c:1081)\"))",
+ "hopewell": {
+  "page": "https://www.hopewell.k12.va.us/",
+  "links": []
+ },
+ "lexington": "ERR Exception('robots.txt disallows')",
+ "poquoson": "ERR Exception('robots.txt disallows')",
+ "staunton": {
+  "page": "https://www.staunton.k12.va.us/en-US",
+  "links": []
  }
 }
