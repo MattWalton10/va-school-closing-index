@@ -1,3 +1,60 @@
 {
- "arlington_1113": "https://www.apsva.us/wp-content/uploads/sites/57/2026/11/2026-27-Calendar-111326.pdf"
+ "madison": "ERR URLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1081)'))",
+ "madison_bb": "ERR <HTTPError 400: 'Bad Request'>",
+ "nottoway_bb1": "ERR <HTTPError 400: 'Bad Request'>",
+ "nottoway_bb2": "ERR <HTTPError 400: 'Bad Request'>",
+ "buckingham_fh": {
+  "page": "https://farmvilleherald.com/2025/02/buckingham-school-board-sets-next-years-district-calendar/",
+  "links": []
+ },
+ "princeedward_fh": {
+  "page": "https://farmvilleherald.com/2025/03/prince-edward-school-board-chooses-next-years-district-calendar/",
+  "links": []
+ },
+ "bristol_a": "ERR <HTTPError 404: 'Not Found'>",
+ "hopewell_a1": "ERR <HTTPError 404: 'Not Found'>",
+ "hopewell_a2": "ERR <HTTPError 404: 'Not Found'>",
+ "lexington_a": {
+  "page": "https://www.lexcs.org/article/3036833",
+  "links": []
+ },
+ "lexington_p": {
+  "page": "https://www.lexcs.org/page/back-to-school-information-center",
+  "links": []
+ },
+ "fallschurch_a": "ERR <HTTPError 404: 'Not Found'>",
+ "richmondco": "ERR <HTTPError 403: 'Forbidden'>",
+ "wise_staff": {
+  "page": "https://www.wisek12.org/page/for-staff",
+  "links": []
+ },
+ "wise_news": {
+  "page": "https://www.wisek12.org/o/cms/news/",
+  "links": []
+ },
+ "craig_news": {
+  "page": "https://www.craig.k12.va.us/news",
+  "links": []
+ },
+ "nottoway_news": {
+  "page": "https://www.nottowayschools.org/news/",
+  "links": [
+   "https://aptg.co/D96rJV",
+   "https://aptg.co/m9Z_J5",
+   "https://www.usda.gov/sites/default/files/documents/USDA-OASCR%20P-Complaint-Form-0508-0002-508-11-28-17Fax2Mail.pdf"
+  ]
+ },
+ "princeedward_news": {
+  "page": "https://www.pecps.k12.va.us/news/",
+  "links": []
+ },
+ "kingwilliam_news": {
+  "page": "https://kwhs.kwcps.k12.va.us/news/",
+  "links": [
+   "https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/4514/KWHS/4855732/Grade_10_PSAT_Letter_2024-2025.docx.pdf",
+   "https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/4514/KWHS/4855733/Grade_11_PSAT_2024-2025_Letter.docx.pdf",
+   "https://drive.google.com/file/d/15HiXDfv8AE1EboLY8-PyIHvAlrFGkIjQ/view?usp=sharing",
+   "https://drive.google.com/file/d/1CHN1dl1VoUzZBVVDoQk05wYnL9_Euw_D/view?usp=sharing"
+  ]
+ }
 }
