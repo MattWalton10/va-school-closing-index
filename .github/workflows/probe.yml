@@ -7,14 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          UA="va-school-closing-index (github.com project; non-commercial)"
-          echo "== robots"; curl -s -m 30 -A "$UA" https://www.educounty.net/robots.txt -w "\nHTTP %{http_code}\n" | head -40
-          echo "== page"; curl -s -A "$UA" -L https://www.educounty.net/calendars/virginia/alleghany-highlands-public-schools-va/ -o p.html -w "%{http_code} %{size_download}\n"
-          python3 - <<'PY'
-          import re,html
-          s=open("p.html",encoding="utf-8",errors="ignore").read()
-          t=re.sub(r"<script.*?</script>|<style.*?</style>","",s,flags=re.S)
-          t=html.unescape(re.sub(r"<[^>]+>","\n",t))
-          lines=[l.strip() for l in t.splitlines() if l.strip()]
-          print("\n".join(lines[:400])[:9000])
-          PY
+          for m in ncep_rrfs_conus ncep_rrfs_north_america; do
+            echo "== $m"
+            curl -s -m 60 "https://api.open-meteo.com/v1/forecast?latitude=38.88,37.27&longitude=-77.10,-79.94&hourly=snowfall,rain,freezing_rain,temperature_2m&models=$m,gfs_seamless&forecast_days=9&past_days=3&timezone=America%2FNew_York" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)
+          d=d if isinstance(d,list) else [d]
+          for x in d:
+            if 'error' in x or 'reason' in x: print(x); continue
+            h=x['hourly']; print(sorted(h)[:12])
+            for k in h:
+              if k.startswith('snowfall') or k.startswith('freezing'):
+                v=h[k]; ok=[i for i,a in enumerate(v) if a is not None]
+                print(k, 'non-null', len(ok), 'of', len(v), 'first', h['time'][ok[0]] if ok else '-', 'last', h['time'][ok[-1]] if ok else '-')
+          " || true
+          done
