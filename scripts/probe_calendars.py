@@ -40,7 +40,7 @@ for k, u in json.load(open("probe/pdf_urls.json")).items():
             href = urljoin(final, html.unescape(m.group(1))); text = re.sub("<[^>]+>", " ", m.group(2))
             if re.search(r"\.pdf|aptg\.co|drive\.google|files-backend|edl\.io|/uploaded_file/", href, re.I) and re.search(r"calendar|26|27", href + text, re.I):
                 links.append(href)
-        arts = [urljoin(final, html.unescape(m.group(1))) for m in re.finditer(r'href="([^"]+)"[^>]*>(.*?)</a>', doc, re.S | re.I) if re.search(r"26.{0,3}27.{0,20}calendar|calendar.{0,30}26.{0,3}27", re.sub("<[^>]+>", " ", m.group(2)), re.I | re.S)]
+        arts = [urljoin(final, html.unescape(m.group(1))) for m in re.finditer(r'href="([^"]+)"[^>]*>(.*?)</a>', doc, re.S | re.I) if re.search(r"26.{0,3}27.{0,45}calendar|calendar.{0,30}26.{0,3}27|approved.{0,20}calendar", re.sub("<[^>]+>", " ", m.group(2)), re.I | re.S)]
         for a in sorted(set(arts))[:3]:
             try:
                 d2, f2 = get(a); d2 = d2.decode("utf-8", "replace")
@@ -48,6 +48,7 @@ for k, u in json.load(open("probe/pdf_urls.json")).items():
                 links += [html.unescape(x) for x in re.findall(r'src="(https://[^"]+(?:\.png|\.jpg|\.jpeg))"', d2, re.I) if "logo" not in x.lower()][:3]
             except Exception as e: print(k, "article fail", a, e)
         log.setdefault("_arts", {})[k] = arts
+        log.setdefault("_cal", {})[k] = sorted(set((urljoin(final, html.unescape(m.group(1))), re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", m.group(2))).strip()[:60]) for m in re.finditer(r'href="([^"]+)"[^>]*>(.*?)</a>', doc, re.S | re.I) if re.search("calendar", m.group(1) + m.group(2), re.I)))
         links += [html.unescape(x) for x in re.findall(r'(https://[^"\'\s<>]+\.pdf)', doc)]
         links = sorted(set(links), key=lambda x: (not re.search(r"2026|26-27|2627|26_27|26%20", x), x))
         log[k] = {"page": final, "links": links[:10]}
