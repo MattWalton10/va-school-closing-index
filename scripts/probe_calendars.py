@@ -33,6 +33,8 @@ for k, u in json.load(open("probe/pdf_urls.json")).items():
         b, final = get(u)
         if b[:4] == b"%PDF":
             render(k, b); log[k] = final; print(k, "pdf"); continue
+        if b[:4] == b"\x89PNG" or b[:3] == b"\xff\xd8\xff":
+            open(f"probe/img/{k}.img", "wb").write(b); print(k, "image"); continue
         if b[:15] == b"BEGIN:VCALENDAR":
             open(f"probe/img/{k}.ics", "wb").write(b); print(k, "ics"); continue
         doc = b.decode("utf-8", "replace")
