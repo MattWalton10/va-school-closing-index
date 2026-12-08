@@ -43,6 +43,18 @@ class Model(unittest.TestCase):
         self.assertGreater(stormy["i"], calm["i"]); self.assertEqual(stormy["n"], 2)
         self.assertEqual(stormy["w"][1], 100); self.assertEqual(stormy["snow"], 0)
 
+    def test_ecmwf_ensemble(self):
+        now = datetime(2026, 12, 7, 5, 50, tzinfo=u.TZ)
+        start = datetime(2026, 12, 6, 0, tzinfo=u.TZ)
+        days = [date(2026, 12, 8)]
+        calm = {"a": series(0.0, 40, start)}
+        half = [series(0.5, 28, start)] * 25 + [series(0.0, 40, start)] * 26   # 25 of 51 runs snowy
+        both = u.score({"t50": 2.0}, dict(calm, ecmwf_ens=half), days, now)[0]
+        self.assertEqual(both["n"], 2)
+        self.assertGreater(both["i"], 0)
+        allsnow = u.score({"t50": 2.0}, dict(calm, ecmwf_ens=[series(0.5, 28, start)] * 51), days, now)[0]
+        self.assertGreater(allsnow["p"], both["p"])
+
     def test_no_data_is_none(self):
         now = datetime(2026, 12, 7, 5, tzinfo=u.TZ)
         self.assertEqual(u.score({"t50": 1}, {}, [date(2026, 12, 7)], now), [None])

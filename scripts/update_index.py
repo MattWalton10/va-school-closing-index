@@ -24,8 +24,9 @@ TZ = ZoneInfo("America/New_York")
 UA = "va-school-closing-index (github.com project; non-commercial)"
 MODELS = ["ncep_rrfs_conus", "gfs_seamless", "ecmwf_ifs025", "ecmwf_aifs025_single", "icon_seamless", "gem_seamless"]
 MODEL_NAMES = {"ncep_rrfs_conus": "RRFS 3 km", "gfs_seamless": "GFS/HRRR", "ecmwf_ifs025": "ECMWF", "ecmwf_aifs025_single": "ECMWF AIFS (AI)",
-               "icon_seamless": "ICON", "gem_seamless": "GEM", "weathernext3": "Google WeatherNext 3 (AI)",
+               "icon_seamless": "ICON", "gem_seamless": "GEM", "weathernext3": "Google WeatherNext 3 (AI)", "ecmwf_ens": "ECMWF ensemble (51 runs)",
                "nws": "National Weather Service", "wssi": "NOAA Winter Storm Severity Index"}
+ENS_WEIGHT = 2.0          # the 51-run European ensemble counts as two models
 NWS_WEIGHT = 2.0          # the human-edited NWS forecast counts as two models
 ICE_TO_SNOW = 25.0        # 0.1" of freezing rain treated like 2.5" of snow (guess)
 STEEPNESS = 2.5           # how sharply the chance rises around the threshold
@@ -149,6 +150,41 @@ def fetch_weathernext(locs):
                 series[t[:13]] = (snow, 0.0, tf)
             out[loc["fips"]] = series
         time.sleep(10)
+    return out
+
+# ----------------------------------------------------- ECMWF ensemble --
+def fetch_ecmwf_ens(locs):
+    """ECMWF IFS ensemble: 51 runs (control + 50 perturbed) of hourly snowfall,
+    rain and temperature. Returns {fips: [series, ...]}, one series per run."""
+    out = {}
+    for i in range(0, len(locs), 10):
+        batch = locs[i:i + 10]
+        url = ("https://ensemble-api.open-meteo.com/v1/ensemble?"
+               "latitude=" + ",".join(str(l["lat"]) for l in batch) +
+               "&longitude=" + ",".join(str(l["lon"]) for l in batch) +
+               "&hourly=snowfall,rain,temperature_2m&models=ecmwf_ifs025"
+               "&forecast_days=8&past_days=3&timezone=America%2FNew_York"
+               "&temperature_unit=fahrenheit&precipitation_unit=inch")
+        data = get_json(url)
+        if isinstance(data, dict):
+            data = [data]
+        for loc, d in zip(batch, data):
+            h = d.get("hourly", {})
+            runs = []
+            for suf in [""] + [f"_member{k:02d}" for k in range(1, 51)]:
+                snow, temp, rain = h.get("snowfall" + suf), h.get("temperature_2m" + suf), h.get("rain" + suf)
+                if not snow or not temp:
+                    continue
+                series = {}
+                for j, t in enumerate(h["time"]):
+                    if snow[j] is None or temp[j] is None:
+                        continue
+                    r = (rain[j] or 0) if rain else 0
+                    series[t[:13]] = (snow[j], r if temp[j] <= 32 else 0.0, temp[j])
+                runs.append(series)
+            if runs:
+                out[loc["fips"]] = runs
+        time.sleep(20)   # each request is heavy (51 runs); stay under the per-minute limit
     return out
 
 # -------------------------------------------------------------------- NWS --
@@ -350,6 +386,22 @@ def score(loc, sources, days, now, cal=None, wssi=None):
         wsum = psum = dsum = snow_sum = ice_sum = 0.0
         agree = used = 0
         for name, series in sources.items():
+            if name == "ecmwf_ens":
+                # each of the 51 runs gets its own chance; the ensemble counts as ENS_WEIGHT models
+                rs = [r for r in (effective_for_day(m, day) for m in series) if r is not None]
+                if len(rs) < 0.6 * len(series):
+                    continue
+                w = ENS_WEIGHT
+                pcs = [p_close(r[2], t50, lead) for r in rs]
+                pc = sum(pcs) / len(rs)
+                psum += w * pc
+                dsum += w * sum(max(0.0, p_close(r[2], t_delay, lead) - c) for r, c in zip(rs, pcs)) / len(rs)
+                wsum += w
+                snow_sum += w * sum(r[0] for r in rs) / len(rs)
+                ice_sum += w * sum(r[1] for r in rs) / len(rs)
+                used += 1
+                agree += sum(r[2] >= 0.5 * t50 for r in rs) >= len(rs) / 2
+                continue
             r = effective_for_day(series, day)
             if r is None:
                 continue
@@ -435,6 +487,12 @@ def main():
                 merged[f]["weathernext3"] = series
         except Exception as e:
             print("WeatherNext 3 failed:", e, file=sys.stderr)
+        try:
+            ens = fetch_ecmwf_ens(locs)
+            for f, runs in ens.items():
+                merged[f]["ecmwf_ens"] = runs
+        except Exception as e:
+            print("ECMWF ensemble failed:", e, file=sys.stderr)
         try:
             nws = fetch_nws(locs)
             for f, series in nws.items():
