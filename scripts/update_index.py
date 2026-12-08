@@ -5,7 +5,7 @@ every Virginia locality, 7 days out.
     python3 scripts/update_index.py --sample   # made-up storm, for testing only
 
 Sources (all free, no key):
-  * Open-Meteo forecast API: GFS/HRRR, ECMWF IFS, DWD ICON and Canadian GEM
+  * Open-Meteo forecast API: NOAA RRFS 3 km (replaced the NAM in Nov 2026), GFS/HRRR, ECMWF IFS, DWD ICON and Canadian GEM
     models, hourly snowfall, rain and temperature.  CC-BY 4.0, non-commercial.
   * National Weather Service gridpoint forecast (api.weather.gov): the official
     forecaster snowfall and ice accumulation grids.
@@ -22,8 +22,8 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo("America/New_York")
 UA = "va-school-closing-index (github.com project; non-commercial)"
-MODELS = ["gfs_seamless", "ecmwf_ifs025", "ecmwf_aifs025_single", "icon_seamless", "gem_seamless"]
-MODEL_NAMES = {"gfs_seamless": "GFS/HRRR", "ecmwf_ifs025": "ECMWF", "ecmwf_aifs025_single": "ECMWF AIFS (AI)",
+MODELS = ["ncep_rrfs_conus", "gfs_seamless", "ecmwf_ifs025", "ecmwf_aifs025_single", "icon_seamless", "gem_seamless"]
+MODEL_NAMES = {"ncep_rrfs_conus": "RRFS 3 km", "gfs_seamless": "GFS/HRRR", "ecmwf_ifs025": "ECMWF", "ecmwf_aifs025_single": "ECMWF AIFS (AI)",
                "icon_seamless": "ICON", "gem_seamless": "GEM", "weathernext3": "Google WeatherNext 3 (AI)",
                "nws": "National Weather Service", "wssi": "NOAA Winter Storm Severity Index"}
 NWS_WEIGHT = 2.0          # the human-edited NWS forecast counts as two models
@@ -92,7 +92,9 @@ def fetch_open_meteo(locs):
                 fzr = h.get(f"freezing_rain_{m}")
                 series = {}
                 for j, t in enumerate(h["time"]):
-                    s = snow[j] or 0.0
+                    if snow[j] is None:   # past this model's range (RRFS stops at 84 h)
+                        continue
+                    s = snow[j]
                     tf = temp[j]
                     if fzr and fzr[j] is not None:
                         ice = fzr[j]
