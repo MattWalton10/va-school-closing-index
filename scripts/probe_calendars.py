@@ -22,7 +22,7 @@ for k, u in json.load(open("probe/pdf_urls.json")).items():
         doc = b.decode("utf-8", "replace")
         open(f"probe/img/{k}.page.txt","w").write(re.sub(r"\s+"," ",re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>"," ",doc,flags=re.S)))
         links = []
-        for m in re.finditer(.*?)</a>', doc, re.S | re.I):
+        for m in re.finditer(r'href="([^"]+)"[^>]*>(.*?)</a>', doc, re.S | re.I):
             href = urljoin(final, html.unescape(m.group(1))); text = re.sub("<[^>]+>", " ", m.group(2))
             if re.search(r"\.pdf|aptg\.co|drive\.google|files-backend|edl\.io|/uploaded_file/", href, re.I) and re.search(r"calendar|26|27", href + text, re.I):
                 links.append(href)
