@@ -1,267 +1,59 @@
 {
- "kw0": "ERR Exception('robots.txt disallows')",
- "kw1": "ERR Exception('robots.txt disallows')",
- "mat0": "ERR Exception('robots.txt disallows')",
- "mat1": "ERR Exception('robots.txt disallows')",
+ "craig": "ERR Exception('robots.txt disallows')",
  "_arts": {
-  "craig": [
-   "https://www.craig.k12.va.us/article/2645954"
-  ],
-  "bristol": [],
-  "surry": [],
-  "staunton": [],
-  "buckingham": [],
-  "fallschurch": [],
-  "northampton": [],
-  "hop": [
-   "https://hopewell.k12.va.us/206095_3",
-   "https://www.hopewell.k12.va.us/206095_3",
-   "https://www.hopewell.k12.va.us/206096_3",
-   "https://www.hopewell.k12.va.us/206097_3",
-   "https://www.hopewell.k12.va.us/206095_3",
-   "https://www.hopewell.k12.va.us/206096_3",
-   "https://www.hopewell.k12.va.us/206097_3"
-  ],
-  "ccps": [
-   "https://ccps.net/ccps-approved-division-calendar-26",
-   "https://www.ccps.net/ccps-approved-division-calendar-26",
-   "https://www.ccps.net/ccps-approved-division-calendar-27",
-   "https://www.ccps.net/ccps-approved-division-calendar-26",
-   "https://www.ccps.net/ccps-approved-division-calendar-27"
-  ],
-  "lee": [],
-  "grayson": [],
-  "princeedward": [
-   "https://fonts.googleapis.com"
-  ]
+  "bristol0": [],
+  "bristol1": [],
+  "grayson0": [],
+  "grayson1": [],
+  "lee_doc": []
  },
  "_cal": {
-  "craig": [
+  "bristol0": [
    [
-    "https://fonts.googleapis.com",
-    ":root{--primary-dark:#333;--primary-white:#fff;--purple:#662"
-   ],
-   [
-    "https://www.craig.k12.va.us/article/2645954",
-    "2026-2027 Craig County Public Schools Calendar"
+    "https://apps.apple.com/assets/favicon/favicon-180.png",
+    "\u200eBristol Virginia Schools App - App Store {\"@context\":\"https"
    ]
   ],
-  "bristol": [
+  "bristol1": [
    [
-    "https://fonts.googleapis.com",
-    "@media (max-width:1023px){#m4,#m5{display:none!important}} @"
-   ],
-   [
-    "https://www.bvps.org/page/calendar",
-    "Calendar"
+    "https://play.google.com/",
+    "window.WIZ_global_data = {\"AfY8Hf\":false,\"DMjf6c\":false,\"DQ2"
    ]
   ],
-  "surry": [
+  "grayson0": [
    [
-    "https://fonts.googleapis.com",
-    "@media (max-width:960px){#h2 .header-container,#h2 [data-tes"
-   ],
-   [
-    "https://thrillshare-cmsv2.services.thrillshare.com/api/v4/o/27144/cms/events/generate_ical?filter_ids&section_ids",
-    "Click to Download Calendar"
-   ],
-   [
-    "https://www.surryschools.net/events",
-    "Calendar"
-   ],
-   [
-    "https://www.surryschools.net/events#",
-    "Skip to Calendar"
+    "https://play.google.com/",
+    "window.WIZ_global_data = {\"AfY8Hf\":false,\"DMjf6c\":false,\"DQ2"
    ]
   ],
-  "staunton": [],
-  "buckingham": [
+  "grayson1": [
    [
-    "https://fonts.googleapis.com",
-    ".events-e6 .events-container .logo:after { left: -5% !import"
-   ],
-   [
-    "https://www.bcpschools.org/o/bcps/page/district-calendar",
-    "District Calendar"
-   ],
-   [
-    "https://www.bcpschools.org/page/district-calendar",
-    "District Calendar"
+    "https://apps.apple.com/assets/favicon/favicon-180.png",
+    "\u200eGrayson County Schools VA App - App Store {\"@context\":\"http"
    ]
   ],
-  "fallschurch": [
-   [
-    "https://fonts.googleapis.com",
-    "@media (max-width:1023px){#m4,#m5{display:none!important}} @"
-   ],
-   [
-    "https://www.fccps.org/page/calendars",
-    "FCCPS Calendars"
-   ]
-  ],
-  "northampton": [
-   [
-    "https://aptg.co/9cXyB4",
-    ""
-   ],
-   [
-    "https://aptg.co/s2VPjz",
-    ""
-   ],
-   [
-    "https://calendar.google.com/calendar/embed?src=c_nvcaks822m5oobsomkk7pquqn0%40group.calendar.google.com&ctz=America%2FNew_York",
-    "NCPS Division Calendar - Google Calendar"
-   ],
-   [
-    "https://fonts.googleapis.com",
-    ".utilities.utilities-right { isolation: isolate; } .utilitie"
-   ],
-   [
-    "https://www.arbiterlive.com/School/Calendar/16417",
-    "NCPS Athletics Calendar"
-   ],
-   [
-    "https://www.ncpsk12.com/page/school-calendar",
-    "Calendar"
-   ]
-  ],
-  "hop": [
-   [
-    "https://hopewell.k12.va.us/206095_3",
-    "Hopewell City Public Schools - 2026-2027 Calendar (function "
-   ],
-   [
-    "https://www.hopewell.k12.va.us/146004_2",
-    "Balanced Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/206095_3",
-    "2026-2027 Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/206096_3",
-    "2026-2027 Spanish Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/206097_3",
-    "2026-2027 Arabic Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/44928_1",
-    "Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/94485_3",
-    "What is a Balanced Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/balanced-calendar-2",
-    "Balanced Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/balanced-calendar-home",
-    "Balanced Calendar Home"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/calendar",
-    "Calendar"
-   ],
-   [
-    "https://www.hopewell.k12.va.us/theory-of-change",
-    "Why a Balanced Calendar?"
-   ]
-  ],
-  "ccps": [
-   [
-    "https://ccps.net/ccps-approved-division-calendar-26",
-    "Charles City County Public Schools - CCPS Approved Division "
-   ],
-   [
-    "https://www.ccps.net/ccps-approved-division-calendar-26",
-    "CCPS Approved Division Calendar 26-27"
-   ],
-   [
-    "https://www.ccps.net/ccps-approved-division-calendar-27",
-    "CCPS Approved Division Calendar 27-28"
-   ],
-   [
-    "https://www.ccps.net/division-calendars",
-    "Division Calendars"
-   ]
-  ],
-  "lee": [],
-  "grayson": [
-   [
-    "https://fonts.googleapis.com",
-    "@media (max-width:960px){#h2 .header-container,#h2 [data-tes"
-   ]
-  ],
-  "princeedward": [
-   [
-    "https://fonts.googleapis.com",
-    ".logo { height: 90px!important; } :root{--primary-dark:#333;"
-   ]
-  ]
+  "lee_doc": []
  },
- "craig": {
-  "page": "https://www.craig.k12.va.us/article/2645954",
-  "links": [
-   "https://core-docs.s3.amazonaws.com/craig_county_schools_ar/article/image/large_40514dc0-4cfa-4dda-92f4-1741759da9b1.jpeg"
-  ]
- },
- "bristol": {
-  "page": "https://www.bvps.org/page/calendar",
+ "bristol0": {
+  "page": "https://apps.apple.com/us/app/bristol-virginia-schools/id6476325479",
   "links": []
  },
- "surry": {
-  "page": "https://www.surryschools.net/events",
+ "bristol1": {
+  "page": "https://play.google.com/store/apps/details?id=com.apptegy.bristol",
   "links": []
  },
- "staunton": {
-  "page": "https://staunton.k12.va.us/en-US/calendar",
+ "grayson0": {
+  "page": "https://play.google.com/store/apps/details?id=com.apptegy.graysoncps",
   "links": []
  },
- "buckingham": {
-  "page": "https://www.bcpschools.org/o/bcps/page/district-calendar",
+ "grayson1": {
+  "page": "https://apps.apple.com/us/app/grayson-county-schools-va/id6807881332",
   "links": []
  },
- "fallschurch": {
-  "page": "https://www.fccps.org/page/calendars",
-  "links": [
-   "https://www.fairfaxcounty.gov/health-humanservices/sites/health-humanservices/files/Assets/documents/flyers/HHS%20ASFD%202024_FINAL.pdf",
-   "https://www.fairfaxcounty.gov/health-humanservices/sites/health-humanservices/files/Assets/documents/flyers/HHS%20ASFD%202024_FINAL_ES.pdf"
-  ]
- },
- "northampton": {
-  "page": "https://www.ncpsk12.com/page/school-calendar",
-  "links": [
-   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1145800/SOL_AT-A-GLANCE_2019-2020.pdf",
-   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2553981/2022-VSBA-DELEGATE-ASSEMBLY-HANDBOOK13007.pdf",
-   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2820936/Transcript_Request_Form__1_.pdf",
-   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2821003/Prohibition_Against_Harassment_and_Retaliation.pdf",
-   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2821077/Spanish_Copy_of_SCHOOL_PARENT_AND_FAMILY_ENGAGEMENT_POLICY_2022-2023.pdf",
-   "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1969/northamptoncps/2821078/SCHOOL_PARENT_AND_FAMILY_ENGAGEMENT_POLICY_2022-2023.pdf"
-  ]
- },
- "wise_ics": "ERR Exception('robots.txt disallows')",
- "hop": {
-  "page": "https://www.hopewell.k12.va.us/206095_3",
-  "links": []
- },
- "ccps": {
-  "page": "https://www.ccps.net/ccps-approved-division-calendar-26",
-  "links": []
- },
- "lee": {
-  "page": "https://www.lee.k12.va.us/en-US",
-  "links": []
- },
- "grayson": {
-  "page": "https://www.grayson.k12.va.us/",
-  "links": []
- },
- "princeedward": {
-  "page": "https://www.pecps.k12.va.us/",
+ "northampton0": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/1969/Northamptoncps/156314e8-68f9-4e43-ba26-2f73dceded20/26.27-SY-Calendar-%281%29.pdf?disposition=inline",
+ "northampton1": "https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/1969/Northamptoncps/502ed0f2-f1f6-4e59-97c1-fdcc607bc01a/NCPS-SY-26-27-School-Calendar_Spanish.pdf?disposition=inline",
+ "lee_doc": {
+  "page": "https://docs.google.com/document/d/e/2PACX-1vRykh93TZ1wgOLHHa4MBRDQ4O2pqlvo3LYwe_Vjk93OWI9GbhMMWl-5-Gq0aehxiNdnlaso2idyljiv/pub",
   "links": []
  }
 }
