@@ -7,20 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for m in ecmwf_ifs025 ecmwf_aifs025; do
-            echo "== $m"
-            curl -s -m 90 "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=38.88,37.27&longitude=-77.10,-79.94&hourly=snowfall,rain,temperature_2m&models=$m&forecast_days=9&past_days=3&timezone=America%2FNew_York&temperature_unit=fahrenheit&precipitation_unit=inch" -o r.json -w "HTTP %{http_code} %{size_download}\n" || true
-            python3 -c "
+          curl -s -m 60 "https://api.open-meteo.com/v1/forecast?latitude=38.88&longitude=-77.10&hourly=snow_depth&models=ncep_rrfs_conus,gfs_seamless,ecmwf_ifs025,ecmwf_aifs025_single,icon_seamless,gem_seamless&forecast_days=9&past_days=3&timezone=America%2FNew_York" -o r.json || true
+          python3 -c "
           import json
-          d=json.load(open('r.json'))
-          d=d if isinstance(d,list) else [d]
-          x=d[0]
-          if 'hourly' not in x: print(x); raise SystemExit
-          h=x['hourly']; ks=sorted(h); print(len(ks), ks[:5], ks[-5:])
-          v=h.get('snowfall') or h[[k for k in ks if k.startswith('snowfall')][0]]
-          ok=[i for i,a in enumerate(v) if a is not None]
-          print('snow non-null', len(ok), 'of', len(v), h['time'][ok[0]], h['time'][ok[-1]])
-          print('hours with values (first 40):', [h['time'][i][11:13] for i in ok[72:112]])
-          print('sample', [v[i] for i in ok[72:100]])
+          h=json.load(open('r.json')).get('hourly',{})
+          for k,v in h.items():
+            if k=='time': continue
+            ok=[x for x in v if x is not None]; print(k,'nonnull',len(ok),'of',len(v),'max',max(ok) if ok else None)
           " || true
-          done
+          curl -s -m 60 "https://api.open-meteo.com/v1/forecast?latitude=38.88&longitude=-77.10&hourly=snow_depth&forecast_days=2&past_days=3" | head -c 600 || true
