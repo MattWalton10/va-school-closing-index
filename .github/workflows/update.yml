@@ -52,13 +52,18 @@ jobs:
       # 11 AM run reuses the 5 AM download (kept in the Actions cache, not in the repo)
       - if: steps.slot.outputs.skip != 'true'
         uses: actions/cache/restore@v4
-        with: { path: ens_cache.json.gz, key: ecmwf-ens-${{ github.run_id }}, restore-keys: ecmwf-ens- }
+        with:
+          path: ens_cache.json.gz
+          key: ecmwf-ens-${{ github.run_id }}
+          restore-keys: ecmwf-ens-
       - if: steps.slot.outputs.skip != 'true'
         name: Build index
         run: python3 scripts/update_index.py
       - if: steps.slot.outputs.skip != 'true' && hashFiles('ens_cache.json.gz') != ''
         uses: actions/cache/save@v4
-        with: { path: ens_cache.json.gz, key: ecmwf-ens-${{ github.run_id }} }
+        with:
+          path: ens_cache.json.gz
+          key: ecmwf-ens-${{ github.run_id }}
       - if: steps.slot.outputs.skip != 'true'
         name: Save this forecast for the report card
         run: python3 scripts/scorecard.py forecast || echo "report card skipped"
