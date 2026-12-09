@@ -68,6 +68,26 @@ class Model(unittest.TestCase):
         finally:
             u.ENS_CACHE = old
 
+    def test_depth_and_refreeze(self):
+        start = datetime(2026, 12, 4, 0, tzinfo=u.TZ)
+        day = date(2026, 12, 8)
+        def build(depth, high, low):
+            ser = {}
+            for k in range(24 * 6):
+                t = start + timedelta(hours=k)
+                snow = 0.5 if 24 <= k < 36 else 0.0                 # 6" on Dec 5, then dry
+                temp = high if t.hour in (13, 14, 15) else (low if t.hour < 8 else 30)
+                ser[u.hour_key(t)] = (snow, 0.0, temp, depth)
+            return ser
+        # cold, 3 days later; snow cleared off (no depth) -> almost nothing left
+        gone = u.effective_for_day(build(0.0, 30, 25), day)[2]
+        stays = u.effective_for_day(build(5.0, 30, 25), day)[2]
+        self.assertLess(gone, 0.05); self.assertGreater(stays, gone)
+        # melting by day, hard freeze overnight -> refreeze adds to the morning
+        melt = u.effective_for_day(build(4.0, 40, 24), day)[2]
+        nomelt = u.effective_for_day(build(4.0, 33, 24), day)[2]
+        self.assertGreater(melt, nomelt)
+
     def test_no_data_is_none(self):
         now = datetime(2026, 12, 7, 5, tzinfo=u.TZ)
         self.assertEqual(u.score({"t50": 1}, {}, [date(2026, 12, 7)], now), [None])

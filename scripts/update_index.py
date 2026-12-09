@@ -37,6 +37,8 @@ WSSI_WEIGHT = 2.0         # NOAA's WSSI is forecaster-made too, so it counts as 
 WSSI_LEVELS = ["winter weather", "minor", "moderate", "major", "extreme"]
 WSSI_CLOSE = [0.10, 0.35, 0.75, 0.95, 1.00]
 WSSI_DELAY = [0.30, 0.45, 0.20, 0.05, 0.00]
+DEPTH_KEEP = 0.6          # old snow still on the ground counts at most 60% of its depth
+REFREEZE_MAX = 1.0        # melting snow that refreezes overnight adds up to 1" snow-equivalent (black ice)
 DELAY_SHARE = 0.4         # a 2-hour delay is a toss-up at about 40% of the closing amount (guess)
 
 # ---------------------------------------------------------------- helpers --
@@ -68,7 +70,7 @@ def fetch_open_meteo(locs):
         url = ("https://api.open-meteo.com/v1/forecast?"
                "latitude=" + ",".join(str(l["lat"]) for l in batch) +
                "&longitude=" + ",".join(str(l["lon"]) for l in batch) +
-               "&hourly=snowfall,rain,freezing_rain,temperature_2m"
+               "&hourly=snowfall,rain,freezing_rain,temperature_2m,snow_depth"
                "&models=" + ",".join(MODELS) +
                "&forecast_days=9&past_days=3&timezone=America%2FNew_York"
                "&temperature_unit=fahrenheit&precipitation_unit=inch")
@@ -83,6 +85,8 @@ def fetch_open_meteo(locs):
             data = [data]
         for loc, d in zip(batch, data):
             h = d["hourly"]
+            unit = (d.get("hourly_units") or {}).get("snow_depth", "m")
+            to_in = {"m": 39.37, "cm": 0.3937, "mm": 0.03937, "ft": 12.0, "inch": 1.0, "in": 1.0}.get(unit, 39.37)
             per = {}
             for m in MODELS:
                 snow = h.get(f"snowfall_{m}")
@@ -91,6 +95,7 @@ def fetch_open_meteo(locs):
                 temp = h.get(f"temperature_2m_{m}") or [None] * len(snow)
                 rain = h.get(f"rain_{m}") or [0] * len(snow)
                 fzr = h.get(f"freezing_rain_{m}")
+                depth = h.get(f"snow_depth_{m}")
                 series = {}
                 for j, t in enumerate(h["time"]):
                     if snow[j] is None:   # past this model's range (RRFS stops at 84 h)
@@ -101,7 +106,8 @@ def fetch_open_meteo(locs):
                         ice = fzr[j]
                     else:  # liquid falling at or below freezing = ice on roads
                         ice = (rain[j] or 0) if tf is not None and tf <= 32 else 0.0
-                    series[t[:13]] = (s, ice, tf)
+                    dp = depth[j] if depth and depth[j] is not None else None
+                    series[t[:13]] = (s, ice, tf) if dp is None else (s, ice, tf, round(dp * to_in, 2))
                 per[m] = series
             out[loc["fips"]] = per
         time.sleep(10)   # stay well under Open-Meteo's per-minute limit
@@ -356,6 +362,16 @@ def p_close(effective, t50, lead_days):
         tot += w * (e ** STEEPNESS / (e ** STEEPNESS + t50 ** STEEPNESS))
     return tot / GH_NORM
 
+def depth_at(series, t):
+    """Snow on the ground (inches) at time t, if the model gives it."""
+    v = series.get(hour_key(t))
+    return v[3] if v is not None and len(v) > 3 else None
+
+def tmin_window(series, start, hours):
+    temps = [v[2] for k in range(hours) for v in [series.get(hour_key(start + timedelta(hours=k)))]
+             if v is not None and v[2] is not None]
+    return min(temps) if temps else None
+
 def window(series, start, hours):
     snow = ice = 0.0
     temps = []
@@ -383,13 +399,30 @@ def effective_for_day(series, day):
     new_snow, new_ice = s1 + s2, i1 + i2
     snow, ice = s1 + 0.5 * s2, i1 + 0.5 * i2
     carry = 1.0
+    old_snow = 0.0
     for back in range(1, 4):
         sb, ib, _, _ = window(series, d0 - timedelta(hours=12 + 24 * back), 24)
         _, _, tmax, _ = window(series, d0 - timedelta(hours=12 + 24 * (back - 1)), 24)
         cold = tmax is not None and tmax <= 34
         carry *= 0.55 if cold else 0.15
-        snow += carry * sb; ice += carry * ib
-    return new_snow, new_ice, snow + ICE_TO_SNOW * ice
+        old_snow += carry * sb; ice += carry * ib
+    # Snow depth: where the model says how much snow is still on the ground at 6 AM,
+    # old snow cannot count for more than 60% of what is actually left (melted snow drops out).
+    depth = depth_at(series, d0 + timedelta(hours=6))
+    left = None
+    if depth is not None:
+        left = max(0.0, depth - s1)          # minus the snow that just fell overnight
+        old_snow = min(old_snow, DEPTH_KEEP * left)
+    snow += old_snow
+    # Refreeze: snow that melted yesterday (high above freezing) and a hard freeze
+    # overnight means black ice, a common reason for a delay or a second closed day.
+    _, _, tmax_y, _ = window(series, d0 - timedelta(hours=12), 12)          # noon-midnight
+    tmin_n = tmin_window(series, d0, 8)                                       # midnight-8 AM
+    melting = left if left is not None else old_snow / DEPTH_KEEP
+    refreeze = 0.0
+    if melting >= 0.5 and tmax_y is not None and tmax_y > 34 and tmin_n is not None and tmin_n <= 30:
+        refreeze = min(REFREEZE_MAX, 0.25 * melting)
+    return new_snow, new_ice, snow + ICE_TO_SNOW * ice + refreeze
 
 def load_calendar():
     path = os.path.join(ROOT, "data", "calendar.json")
