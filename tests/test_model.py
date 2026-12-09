@@ -55,6 +55,19 @@ class Model(unittest.TestCase):
         allsnow = u.score({"t50": 2.0}, dict(calm, ecmwf_ens=[series(0.5, 28, start)] * 51), days, now)[0]
         self.assertGreater(allsnow["p"], both["p"])
 
+    def test_ens_cache_round_trip(self):
+        import tempfile
+        now = datetime(2026, 12, 7, 5, 0, tzinfo=u.TZ)
+        old = u.ENS_CACHE
+        u.ENS_CACHE = os.path.join(tempfile.mkdtemp(), "c.json.gz")
+        try:
+            ens = {"51001": [{"2026-12-07T05": (0.5, 0.0, 30.0)}]}
+            u.save_ens_cache(ens, now)
+            self.assertEqual(u.load_ens_cache(now + timedelta(hours=6)), ens)
+            self.assertIsNone(u.load_ens_cache(now + timedelta(hours=10)))
+        finally:
+            u.ENS_CACHE = old
+
     def test_no_data_is_none(self):
         now = datetime(2026, 12, 7, 5, tzinfo=u.TZ)
         self.assertEqual(u.score({"t50": 1}, {}, [date(2026, 12, 7)], now), [None])

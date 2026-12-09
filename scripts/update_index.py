@@ -187,6 +187,25 @@ def fetch_ecmwf_ens(locs):
         time.sleep(12)   # each request is heavy (51 runs); stay under the per-minute limit
     return out
 
+ENS_CACHE = os.path.join(ROOT, "ens_cache.json.gz")
+
+def save_ens_cache(ens, now):
+    import gzip
+    with gzip.open(ENS_CACHE, "wt") as fh:
+        json.dump({"at": now.isoformat(), "ens": ens}, fh, separators=(",", ":"))
+
+def load_ens_cache(now, max_age_hours=9):
+    """The last ensemble download, if it is recent enough; else None."""
+    import gzip
+    try:
+        with gzip.open(ENS_CACHE, "rt") as fh:
+            c = json.load(fh)
+        if now - datetime.fromisoformat(c["at"]) > timedelta(hours=max_age_hours):
+            return None
+        return {f: [{k: tuple(v) for k, v in run.items()} for run in runs] for f, runs in c["ens"].items()}
+    except Exception:
+        return None
+
 # -------------------------------------------------------------------- NWS --
 def iso_dur_hours(d):
     # e.g. PT6H, P1D, P1DT6H
@@ -488,7 +507,12 @@ def main():
         except Exception as e:
             print("WeatherNext 3 failed:", e, file=sys.stderr)
         try:
-            ens = fetch_ecmwf_ens(locs)
+            ens = load_ens_cache(now) if 8 <= now.hour < 14 else None   # 11 AM run reuses 5 AM's
+            if ens:
+                print("ECMWF ensemble: reusing the earlier download")
+            else:
+                ens = fetch_ecmwf_ens(locs)
+                save_ens_cache(ens, now)
             for f, runs in ens.items():
                 merged[f]["ecmwf_ens"] = runs
         except Exception as e:
@@ -520,7 +544,7 @@ def main():
                                    wssi.get(loc["fips"]))
 
     hour = now.hour
-    label = "6 AM" if hour < 11 else ("2 PM" if hour < 18 else "8 PM")
+    label = "5 AM" if hour < 8 else ("11 AM" if hour < 14 else ("4 PM" if hour < 19 else "9 PM"))
     data = {
         "generated": now.isoformat(timespec="minutes"),
         "run": label,

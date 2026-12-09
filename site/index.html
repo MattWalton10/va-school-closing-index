@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virginia School Closing Index</title>
-<meta name="description" content="A 0 to 10 chance that winter weather closes schools, for every Virginia county and city, 7 days out. Updated 6 AM, 2 PM and 8 PM.">
+<meta name="description" content="A 0 to 10 chance that winter weather closes schools, for every Virginia county and city, 7 days out. Updated 5 AM, 11 AM, 4 PM and 9 PM.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mattwalton10.github.io/va-school-closing-index/">
 <meta property="og:title" content="Virginia School Closing Index">
-<meta property="og:description" content="The chance that snow or ice closes schools in every Virginia county and city, 7 days out. Free, updated 6 AM, 2 PM and 8 PM.">
+<meta property="og:description" content="The chance that snow or ice closes schools in every Virginia county and city, 7 days out. Free, updated 5 AM, 11 AM, 4 PM and 9 PM.">
 <meta property="og:image" content="https://mattwalton10.github.io/va-school-closing-index/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -150,7 +150,7 @@ a{color:#9fd6ff}
 <header class="band">
   <div class="wrap">
     <div class="top"><h1>Virginia School Closing Index</h1><a class="contact" href="https://forms.gle/FwCDeGUBxfYRnxZP6" target="_blank" rel="noopener">Contact me</a></div>
-    <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Switch to the delay view for the chance of a late start instead. Seven days out, refreshed just before 6 AM, 2 PM and 8 PM. The updates run on GitHub, which occasionally can start an update one hour late, so a refresh can now and then arrive up to an hour behind; the time below shows when the current numbers were made.</p>
+    <p class="lede">The chance that snow or ice closes public schools in each Virginia county and city, on a 0 to 10 scale: 0 means almost no chance, 10 means a closure is all but certain. Switch to the delay view for the chance of a late start instead. Seven days out, refreshed just before 5 AM, 11 AM, 4 PM and 9 PM, timed to catch new model runs. The updates run on GitHub, which occasionally can start an update one hour late, so a refresh can now and then arrive up to an hour behind; the time below shows when the current numbers were made.</p>
     <div class="summary" id="summary" hidden></div>
     <div class="meta" id="meta">Loading the latest forecast…</div>
     <div class="views" id="views" hidden></div>
@@ -441,7 +441,7 @@ async function openTrend(f,k){
    <div class="lg"><span><i style="border-color:${TC.i}"></i>Closing chance</span><span><i style="border-color:${TC.d};border-top-style:dashed"></i>Delay chance</span></div>
    ${svg}
    <details><summary>Show as a table</summary><table><thead><tr><th>Update</th><th>Closing</th><th>Delay</th></tr></thead><tbody>${rows}</tbody></table></details>
-   <p class="note">Each point is one update (6 AM, 2 PM and 8 PM, plus a few extra runs). Numbers usually firm up as the day gets closer.</p>`;
+   <p class="note">Each point is one update (5 AM, 11 AM, 4 PM and 9 PM, plus a few extra runs). Numbers usually firm up as the day gets closer.</p>`;
   // hover / tap crosshair
   const sv=body.querySelector("svg"),tt=document.getElementById("trendtt"),xl=sv.querySelector("#trendx");
   const move=ev=>{const r=sv.getBoundingClientRect(),sx=(ev.clientX-r.left)/r.width*W;let best=pts[0];for(const p of pts)if(Math.abs(X(p)-sx)<Math.abs(X(best)-sx))best=p;

@@ -1,18 +1,18 @@
-"""Timing for the 6 AM / 2 PM / 8 PM forecast runs (Eastern).
+"""Timing for the 5 AM / 11 AM / 4 PM / 9 PM forecast runs (Eastern).
 
 GitHub starts scheduled jobs late by an unpredictable 0-60 minutes, so update.yml is
 scheduled twice per slot (about 75 and 45 minutes early).  Each run:
-    python3 scripts/slot.py wait    # sleeps until 10 minutes before the slot, if early
+    python3 scripts/slot.py wait    # sleeps until 15 minutes before the slot, if early
     python3 scripts/slot.py check   # prints skip=true if this slot's forecast is already out
-so the numbers land just before 6, 2 and 8, and only once.
+so the numbers land just before 5, 11, 4 and 9, and only once.
 """
 import json, os, sys, time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("America/New_York")
-SLOTS = (6, 14, 20)
-LEAD = timedelta(minutes=10)     # a run takes about 4-7 minutes
+SLOTS = (5, 11, 16, 21)
+LEAD = timedelta(minutes=15)     # a run takes about 8-12 minutes (the ensemble is a big download)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def target(now):

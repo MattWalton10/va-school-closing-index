@@ -7,7 +7,7 @@ of Virginia's 133 counties and independent cities, 7 days out.
 * `scripts/update_index.py` downloads the forecasts and rewrites `site/data.json`.
 * `scripts/build_geo.py` rebuilds the map outlines and closing thresholds.
 * `.github/workflows/update.yml` runs the update at 5:50 AM, 1:50 PM and 7:50 PM Eastern
-  (so fresh numbers are up by 6, 2 and 8) and publishes `site/` with GitHub Pages.
+  (so fresh numbers are up by 5 AM, 11 AM, 4 PM and 9 PM) and publishes `site/` with GitHub Pages.
 * `data/calendar.json` lists school breaks for divisions whose calendars have been checked
   (keyed by FIPS code, `days_off` list). Add more divisions here.
 * `data/closure-history-template.csv` is the format for logging real closures, to check

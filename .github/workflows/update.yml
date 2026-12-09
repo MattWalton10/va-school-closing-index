@@ -1,12 +1,13 @@
 name: Update closing index
 on:
   schedule:
-    # Two tries per slot (Eastern, follows daylight saving): GitHub starts scheduled jobs
-    # 0-60 minutes late, so each try first waits until 5:50 / 1:50 / 7:50 if it is early
-    # (scripts/slot.py), and the second try skips if the first already published.
-    - cron: "45 4,12,18 * * *"
+    # Four slots, 5 AM / 11 AM / 4 PM / 9 PM Eastern (follows daylight saving), two tries each:
+    # GitHub starts scheduled jobs 0-60 minutes late, so each try first waits until 15 minutes
+    # before the slot if it is early (scripts/slot.py), and the second try skips if the first
+    # already published.
+    - cron: "45 3,9,14,19 * * *"
       timezone: "America/New_York"
-    - cron: "15 5,13,19 * * *"
+    - cron: "15 4,10,15,20 * * *"
       timezone: "America/New_York"
   workflow_dispatch: {}
 permissions:
@@ -47,9 +48,17 @@ jobs:
       - if: steps.slot.outputs.skip != 'true'
         name: Check the model
         run: python3 -m unittest discover -s tests -v
+      # the 51-run European ensemble is heavy on Open-Meteo's free daily allowance, so the
+      # 11 AM run reuses the 5 AM download (kept in the Actions cache, not in the repo)
+      - if: steps.slot.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with: { path: ens_cache.json.gz, key: ecmwf-ens-${{ github.run_id }}, restore-keys: ecmwf-ens- }
       - if: steps.slot.outputs.skip != 'true'
         name: Build index
         run: python3 scripts/update_index.py
+      - if: steps.slot.outputs.skip != 'true' && hashFiles('ens_cache.json.gz') != ''
+        uses: actions/cache/save@v4
+        with: { path: ens_cache.json.gz, key: ecmwf-ens-${{ github.run_id }} }
       - if: steps.slot.outputs.skip != 'true'
         name: Save this forecast for the report card
         run: python3 scripts/scorecard.py forecast || echo "report card skipped"

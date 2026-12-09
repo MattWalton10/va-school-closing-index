@@ -6,7 +6,7 @@ Both also rebuild site/report.json, which the page shows.
 
 Saved in data/history/:
   forecasts.json  {date: {lead: {fips: [closing index, delay index]}}}
-                  lead = days ahead (1 = the day before; the last run that day wins, so the 8 PM one).
+                  lead = days ahead (1 = the day before; the last run that day wins, so the 9 PM one).
   outcomes.json   {date: {fips: "closed" | "delay" | "early" | "virtual" | "open"}}
                   "open" is only recorded where the division's site was readable and showed no notice,
                   or where someone entered "open" in data/status_overrides.csv.
