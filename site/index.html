@@ -35,6 +35,9 @@ button.chip{border:0;font:inherit;font-weight:700;cursor:pointer;line-height:inh
 #trend .close{position:absolute;top:10px;right:10px;background:transparent;border:0;color:var(--mute);font-size:22px;cursor:pointer;min-width:40px;min-height:40px}
 #trend .lg{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:6px 0}
 #trend .lg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+#trend .noschool{margin:8px 0}
+.noschool{background:#f7e463;color:#0b1433;border-radius:8px;padding:8px 11px;font-size:14px;line-height:1.4}
+.tip .noschool{margin:6px 0;padding:5px 9px;font-size:13px}
 #trend svg{width:100%;height:auto;display:block;touch-action:pan-y}
 #trend svg text{fill:var(--mute);font:12px "Red Hat Text",sans-serif}
 #trend .tt{position:absolute;pointer-events:none;background:#fff;color:#0b1433;border-radius:8px;padding:6px 9px;font-size:13px;box-shadow:0 6px 20px #0007;display:none;white-space:nowrap}
@@ -168,7 +171,7 @@ a{color:#9fd6ff}
       <svg id="map" role="img" aria-label="Map of Virginia localities coloured by closing index"></svg>
       <div class="tip" id="tip"></div>
     </div>
-    <div class="legend"><div class="bar" id="bar"></div><span id="legname">Closing chance</span><span>Grey = weekend or school break</span><span class="mk"><i class="dot c">C</i> reported closed <i class="dot d">D</i> delayed <i class="dot e">E</i> early dismissal <i class="dot v">V</i> virtual</span></div>
+    <div class="legend"><div class="bar" id="bar"></div><span id="legname">Closing chance</span><span>Grey = school not in session</span><span class="mk"><i class="dot c">C</i> reported closed <i class="dot d">D</i> delayed <i class="dot e">E</i> early dismissal <i class="dot v">V</i> virtual</span></div>
     <div class="reports" id="reports" hidden>
       <h2 id="rephead">Reported closings and delays</h2>
       <p class="r2" id="repmeta"></p>
@@ -271,6 +274,11 @@ function words(i){if(mode==="delay")return i>=7?"Delay likely":i>=4?"Delay possi
 
 function cell(f,d){const v=data.index[f]?.[d];return v||null}
 
+// Why a locality has no school on day k: "weekend", "off" (its calendar says so), "likely"
+// (calendar not checked, but it is the Christmas-New Year week), or "" when school is in session.
+function noSchool(f,k){if(data.days[k].weekend)return"weekend";if(!cell(f,k)?.off)return"";return (data.calendars||[]).includes(f)?"off":"likely"}
+const NOSCHOOL={weekend:"School is not in session (weekend).",off:"School is not in session (holiday or school break).",likely:"School is most likely not in session (Christmas–New Year break; this division's calendar is not confirmed)."};
+
 function renderTabs(){
   $("tabs").innerHTML=data.days.map((d,k)=>`<button class="tab" type="button" aria-pressed="${k===day}" data-k="${k}">${esc(d.label)}<small>${d.weekend?"Weekend":"Day "+(k+1)}</small></button>`).join("");
 }
@@ -308,16 +316,16 @@ function renderTable(){
   $("th").innerHTML=`<tr><th>Locality</th>${data.days.map((d,k)=>`<th class="${d.weekend?"we":""}" ${k===day?'style="color:var(--accent)"':""}>${esc(d.dow)}<br>${esc(d.label.slice(4))}</th>`).join("")}</tr>`;
   $("tb").innerHTML=rows.length?rows.map(l=>`<tr data-f="${l.fips}" tabindex="0" class="${l.fips===sel?"sel":""}"><td>${esc(l.name)}<small>${esc(l.region)}</small></td>${data.days.map((d,k)=>{const v=cell(l.fips,k);
     const rp=report(l.fips,k);if(rp)return `<td><span class="badge st-${esc(rp.status)}" title="${esc(rp.detail||"")}">${esc(SLABEL[rp.status]||rp.status)}</span></td>`;
-    return `<td class="${d.weekend||v?.off?"we":""}">${v?`<button type="button" class="chip" data-k="${k}" style="${chipStyle(val(v))}" title="${v.off?"School break. ":""}${esc(words(val(v)))}${v.snow?`, about ${v.snow} in. new snow`:""}${v.ice?`, ${v.ice} in. ice`:""}. Tap for the trend.">${val(v)}</button>`:"–"}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="8" class="empty">No county or city matches “${esc(q)}”.</td></tr>`;
+    return `<td class="${d.weekend||v?.off?"we":""}">${v?`<button type="button" class="chip" data-k="${k}" style="${chipStyle(val(v))}" title="${esc(noSchool(l.fips,k)?NOSCHOOL[noSchool(l.fips,k)]+" Weather index "+val(v):words(val(v)))}${v.snow?`, about ${v.snow} in. new snow`:""}${v.ice?`, ${v.ice} in. ice`:""}. Tap for the trend.">${val(v)}</button>`:"–"}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="8" class="empty">No county or city matches “${esc(q)}”.</td></tr>`;
 }
 const WLEV=["winter weather","minor","moderate","major","extreme"];
 function wssiLine(v){if(!v.w)return"";let k=4;while(k>=0&&v.w[k]<20)k--;
   const t=k<0?(v.w[0]?`under 20% chance of winter storm impacts`:`no winter storm impacts expected`):`${v.w[k]}% chance of ${WLEV[k]} impacts or worse`;
   return `<div class="r">NOAA Winter Storm Severity Index: ${t}</div>`}
 function tipHTML(l){
-  const v=cell(l.fips,day),d=data.days[day];
+  const v=cell(l.fips,day),d=data.days[day],ns=noSchool(l.fips,day);
   return `<h3>${esc(l.name)}</h3><div class="r">${esc(l.region)}</div>
-  ${v?`<div class="big">${val(v)}<span style="font-size:16px;font-weight:500"> / 10 ${mode==="delay"?"delay":"closing"}</span></div><div>${d.weekend?"Weekend: no school. ":v.off?"School break: no school. ":""}${esc(words(val(v)))} on ${esc(d.label)}</div>
+  ${v?`<div class="big">${val(v)}<span style="font-size:16px;font-weight:500"> / 10 ${mode==="delay"?"delay":"closing"}</span></div>${ns?`<div>${esc(d.label)}</div><div class="noschool"><b>${esc(NOSCHOOL[ns])}</b></div>`:`<div>${esc(words(val(v)))} on ${esc(d.label)}</div>`}
   <div class="r">${mode==="delay"?`Closing chance ${v.i} / 10`:`Delayed opening chance ${v.d} / 10`}</div>
   <div class="r">New snow about ${v.snow} in.${v.ice?`, ice ${v.ice} in.`:""} · ${v.agree} of ${v.n} sources near threshold</div>${wssiLine(v)}`:`<div class="r">No forecast for this day.</div>`}
   ${(()=>{const r=report(l.fips,day);return r?`<div style="margin-top:6px"><span class="badge st-${esc(r.status)}">Reported: ${esc(SLABEL[r.status]||r.status)}</span></div>`:""})()}
@@ -358,7 +366,8 @@ function renderSummary(){
     const hi=v.filter(x=>x[1].i>=5).sort((a,b)=>b[1].p-a[1].p),dl=v.filter(x=>x[1].d>=4&&x[1].i<5);
     const top=v.reduce((m,x)=>!m||x[1].p>m[1].p?x:m,null);
     let t=`<b>${esc(dd.label)}:</b> `;
-    if(hi.length)t+=`closings possible in ${hi.length} ${hi.length===1?"locality":"localities"} (${esc(list(hi.map(x=>`${x[0].name} ${x[1].i}`)))}).`;
+    if(!v.length)t+=`no Virginia school division is expected to be in session (holiday or school break).`;
+    else if(hi.length)t+=`closings possible in ${hi.length} ${hi.length===1?"locality":"localities"} (${esc(list(hi.map(x=>`${x[0].name} ${x[1].i}`)))}).`;
     else if(top&&top[1].i>=1)t+=`schools expected open; the highest closing index is ${top[1].i} in ${esc(top[0].name)}.`;
     else t+=`no winter weather closings expected anywhere in Virginia.`;
     if(dl.length)t+=` Delays possible in ${dl.length} more.`;
@@ -416,13 +425,14 @@ function trendPoints(f,date){const c=TREND?.f?.[f]?.[date];if(!c)return[];const 
   for(let n=0;n<c.i.length;n++){if(c.i[n]===".")continue;const t=TREND.runs[c.s+n];out.push({t,ms:Date.parse(t),i:CH.indexOf(c.i[n]),d:CH.indexOf(c.d[n])})}return out}
 async function openTrend(f,k){
   const dlg=document.getElementById("trend"),body=document.getElementById("trendbody");
-  const l=geo.byF[f],dd=data.days[k];
+  const l=geo.byF[f],dd=data.days[k],ns=noSchool(f,k);
+  const note=ns?`<div class="noschool"><b>${esc(NOSCHOOL[ns])}</b> The index below shows only what the weather could do on a school day.</div>`:"";
   body.innerHTML=`<h3 id="trendh">${esc(l.name)}</h3><div class="sub">${esc(dd.label)} · loading…</div>`;
   if(dlg.showModal&&!dlg.open)dlg.showModal();else dlg.setAttribute("open","");
   if(!TREND){try{TREND=await (await fetch("trend.json",{cache:"no-store"})).json()}catch(e){TREND={runs:[],f:{}}}}
   let pts=trendPoints(f,dd.date);
   const cur=cell(f,k);if(cur&&data.generated&&!pts.some(p=>p.t===data.generated))pts.push({t:data.generated,ms:Date.parse(data.generated),i:cur.i,d:cur.d});
-  if(!pts.length){body.innerHTML=`<h3 id="trendh">${esc(l.name)}</h3><div class="sub">${esc(dd.label)}</div><p>No earlier updates saved for this day yet.</p>`;return}
+  if(!pts.length){body.innerHTML=`<h3 id="trendh">${esc(l.name)}</h3><div class="sub">${esc(dd.label)}</div>${note}<p>No earlier updates saved for this day yet.</p>`;return}
   const a=pts[0],z=pts[pts.length-1],hi=pts.reduce((m,p)=>p.i>m.i?p:m,pts[0]);
   const chg=z.i-a.i,sum=pts.length<2?`Only one update so far: closing ${z.i} of 10.`:
     `Closing chance ${chg===0?`has held at ${z.i}`:`went from ${a.i} to ${z.i}`} over ${pts.length} updates since ${esc(runLabel(a.t))}${hi.i>z.i?`, peaking at ${hi.i}`:""}. Delay chance is now ${z.d}.`;
@@ -438,7 +448,7 @@ async function openTrend(f,k){
   const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sum)}">${grid}${ticks}${line("d",true)}${line("i",false)}${dots("d")}${dots("i")}${lab("i","Close")}${lab("d","Delay")}<rect id="trendhit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/><line id="trendx" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/></svg>`;
   const rows=pts.slice().reverse().map(p=>`<tr><td>${esc(runLabel(p.t))}</td><td>${p.i}</td><td>${p.d}</td></tr>`).join("");
   body.innerHTML=`<h3 id="trendh">${esc(l.name)}</h3><div class="sub">${esc(dd.label)} · ${esc(l.region)}</div>
-   <p style="margin:4px 0">${sum}</p>
+   ${note}<p style="margin:4px 0">${sum}</p>
    <div class="lg"><span><i style="border-color:${TC.i}"></i>Closing chance</span><span><i style="border-color:${TC.d};border-top-style:dashed"></i>Delay chance</span></div>
    ${svg}
    <details><summary>Show as a table</summary><table><thead><tr><th>Update</th><th>Closing</th><th>Delay</th></tr></thead><tbody>${rows}</tbody></table></details>
